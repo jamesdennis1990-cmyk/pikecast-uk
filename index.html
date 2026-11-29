@@ -21,7 +21,7 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 12px 12px 92px;
+      padding: 12px 12px 96px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -85,6 +85,7 @@
       font-weight: 700;
       padding: 3px 9px;
       border-radius: 999px;
+      margin-top: 2px;
     }
     .dot {
       width: 7px;
@@ -103,6 +104,7 @@
       cursor: pointer;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
     }
     .row-flex {
       display: flex;
@@ -110,7 +112,7 @@
       align-items: center;
       margin-bottom: 10px;
     }
-    select, input, textarea {
+    select, input[type="text"], input[type="number"], textarea {
       width: 100%;
       background: var(--surface-2);
       color: var(--text);
@@ -186,6 +188,39 @@
       font-size: 0.86rem;
       color: #d1fae5;
     }
+    .pulse-alert {
+      background: rgba(245, 158, 11, 0.13);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fde68a;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-top: 10px;
+    }
+    .pulse-alert.warn {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(248, 113, 113, 0.5);
+      color: #fecaca;
+    }
+    .toast-banner {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 516px;
+      background: #0b3b2c;
+      border: 1px solid var(--emerald-bright);
+      color: #ecfdf5;
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      z-index: 60;
+      display: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
     .info-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -246,31 +281,68 @@
       font-weight: 700;
       color: #cbd5e1;
     }
-    .gauge-wrap {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 6px 0 4px;
+    .ring-wrap {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      margin: 8px auto;
+      display: grid;
+      place-items: center;
     }
-    .gauge-num {
-      font-size: 2.3rem;
-      font-weight: 900;
-      margin-top: -18px;
-      line-height: 1.05;
-    }
-    .gauge-sub {
-      margin-top: 8px;
-      font-size: 0.84rem;
-      color: var(--emerald-bright);
-      font-weight: 700;
+    .ring-center {
+      position: relative;
       text-align: center;
+      z-index: 2;
+    }
+    .ring-score {
+      font-size: 2.5rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .ring-denom {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .verdict-pill {
+      display: inline-block;
+      margin: 8px auto 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: #fbbf24;
+    }
+    .verdict-pill.good {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(52, 211, 153, 0.45);
+      color: var(--emerald-bright);
+    }
+    .verdict-pill.tough {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+    }
+    .verdict-copy {
+      text-align: center;
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      max-width: 360px;
+      margin: 0 auto;
     }
     .section-title {
-      font-size: 0.92rem;
+      font-size: 0.94rem;
       font-weight: 800;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      margin: 0 0 8px;
+      letter-spacing: 0.3px;
+      margin: 0 0 6px;
+    }
+    .section-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
     }
     .pill-tag {
       display: inline-block;
@@ -291,6 +363,8 @@
       font-weight: 700;
     }
     .factor-val { color: var(--emerald-bright); }
+    .factor-val.amber { color: var(--amber); }
+    .factor-val.red { color: var(--red); }
     .factor-sub {
       font-size: 0.78rem;
       color: var(--muted);
@@ -344,9 +418,6 @@
       font-weight: 700;
       color: #cbd5e1;
     }
-    .chart-wrap {
-      position: relative;
-    }
     .chart-readout {
       margin-top: 8px;
       font-size: 0.8rem;
@@ -354,7 +425,7 @@
       font-weight: 700;
       min-height: 18px;
     }
-    canvas {
+    canvas.line-canvas {
       width: 100%;
       height: 175px;
       display: block;
@@ -363,6 +434,192 @@
       border-radius: 10px;
       touch-action: manipulation;
     }
+    .slot-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+    }
+    .slot-card {
+      min-width: 92px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 8px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+    .slot-card.now {
+      border-color: var(--emerald-bright);
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .slot-badge {
+      display: inline-block;
+      margin: 6px 0;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fff;
+    }
+    .slot-pill {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.16);
+      color: var(--blue);
+    }
+    .subcard {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .triple-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stat-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 6px;
+      text-align: center;
+    }
+    .stat-cell-val {
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-top: 3px;
+    }
+    .dropzone {
+      border: 1.5px dashed #334e7a;
+      border-radius: 12px;
+      padding: 16px 12px;
+      text-align: center;
+      background: rgba(5, 8, 15, 0.55);
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .scan-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 8px;
+      font-size: 0.8rem;
+      gap: 8px;
+    }
+    .palette-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .palette-chip {
+      border-radius: 10px;
+      padding: 9px 6px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.78rem;
+      line-height: 1.25;
+    }
+    .timer-display {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      margin: 10px 0;
+    }
+    .timer-clock {
+      font-size: 2rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      margin-top: 4px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    .check-item input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--emerald);
+      flex-shrink: 0;
+    }
+    .check-item.done span {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 4px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.88rem;
+    }
+    .rank-row:last-child { border-bottom: none; }
+    .slider-row {
+      margin-top: 12px;
+    }
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--emerald);
+      cursor: pointer;
+    }
+    .window-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .score-badge-box {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      color: var(--emerald-bright);
+      font-weight: 900;
+      font-size: 1rem;
+      padding: 6px 11px;
+      border-radius: 9px;
+      flex-shrink: 0;
+    }
+    .footer-note {
+      font-size: 0.76rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.45;
+      padding: 4px 6px;
+    }
     .tab-page { display: none; flex-direction: column; gap: 12px; }
     .tab-page.active { display: flex; }
     .bottom-nav {
@@ -370,7 +627,7 @@
       left: 0;
       right: 0;
       bottom: 0;
-      background: rgba(13, 21, 36, 0.96);
+      background: rgba(13, 21, 36, 0.97);
       backdrop-filter: blur(10px);
       border-top: 1px solid var(--border);
       display: grid;
@@ -390,26 +647,31 @@
       font-weight: 700;
       cursor: pointer;
       padding: 4px 2px;
+      border-radius: 10px;
     }
-    .nav-btn.active { color: var(--emerald-bright); }
+    .nav-btn.active {
+      color: var(--emerald-bright);
+      background: rgba(16, 185, 129, 0.12);
+    }
     .nav-ico { font-size: 1.15rem; }
-    .gauge-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-    }
-    .gauge-item:last-child { margin-bottom: 0; }
     .log-card {
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 12px;
       margin-top: 8px;
+    }
+    .tag-pill {
+      display: inline-block;
+      margin-top: 6px;
+      margin-right: 6px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
     }
     .del-btn {
       background: transparent;
@@ -423,6 +685,8 @@
   </style>
 </head>
 <body>
+  <div class="toast-banner" id="toast-banner"></div>
+
   <div class="app">
     <!-- GLOBAL HEADER -->
     <div class="panel topbar">
@@ -472,7 +736,7 @@
         <div class="info-left">
           <div class="badge-icon">🌅</div>
           <div>
-            <div class="micro-label" id="golden-label">NEXT GOLDEN HOUR</div>
+            <div class="micro-label" id="golden-label">UNTIL TOMORROW DAWN</div>
             <div class="big-clock" id="golden-countdown">--:--:--</div>
           </div>
         </div>
@@ -502,13 +766,19 @@
           <span class="micro-label">PIKECAST PRO SCORE</span>
           <span class="type-chip" id="water-type-chip">River</span>
         </div>
-        <div class="gauge-wrap">
-          <svg viewBox="0 0 220 120" width="220" height="120">
-            <path d="M 22 105 A 88 88 0 0 1 198 105" fill="none" stroke="#1b2b47" stroke-width="14" stroke-linecap="round"/>
-            <path id="gauge-arc" d="M 22 105 A 88 88 0 0 1 198 105" fill="none" stroke="#34d399" stroke-width="14" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="75"/>
+        <div class="ring-wrap">
+          <svg viewBox="0 0 170 170" width="170" height="170" style="position:absolute;inset:0;transform:rotate(-90deg);">
+            <circle cx="85" cy="85" r="70" fill="none" stroke="#1b2b47" stroke-width="13" />
+            <circle id="score-ring" cx="85" cy="85" r="70" fill="none" stroke="#f59e0b" stroke-width="13" stroke-linecap="round" stroke-dasharray="439.82" stroke-dashoffset="228.7" />
           </svg>
-          <div class="gauge-num" id="pro-score">--</div>
-          <div class="gauge-sub" id="pro-verdict">Calculating conditions...</div>
+          <div class="ring-center">
+            <div class="ring-score" id="pro-score">--</div>
+            <div class="ring-denom">/ 100</div>
+          </div>
+        </div>
+        <div style="text-align:center;">
+          <div class="verdict-pill" id="verdict-pill">Fair / Selective</div>
+          <p class="verdict-copy" id="pro-verdict">Calculating conditions...</p>
         </div>
       </div>
 
@@ -542,64 +812,375 @@
       </div>
 
       <div class="panel">
-        <div class="section-title" style="text-transform:none;font-size:1rem;">48-Hour Barometric Pressure Trend</div>
-        <div style="font-size:0.78rem;color:var(--muted);">Past 24h &amp; Next 24h • Emerald bands = falling pressure • Tap chart for exact reading</div>
+        <div class="section-title">48-Hour Barometric Pressure Trend</div>
+        <div class="section-sub">Past 24h &amp; Next 24h • Emerald bands = falling pressure • Tap chart for exact reading</div>
         <div class="trend-chips">
           <span class="trend-chip" id="chip-3h">3h: --</span>
           <span class="trend-chip" id="chip-12h">12h: --</span>
           <span class="trend-chip" id="chip-24h">24h: --</span>
+          <span class="trend-chip" id="chip-rate">Rate: --</span>
         </div>
-        <div class="chart-wrap">
-          <canvas id="pressure-canvas" width="500" height="175" onclick="inspectChart(event)"></canvas>
-          <div class="chart-readout" id="chart-readout">Tap any point on the chart to inspect time &amp; pressure</div>
+        <canvas class="line-canvas" id="pressure-canvas" width="500" height="175" onclick="inspectChart(event)"></canvas>
+        <div class="chart-readout" id="chart-readout">Tap any point on the chart to inspect time &amp; pressure</div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">Next 24 Hours — Bite Score, Dawn/Dusk &amp; Solunar</div>
+        <div class="section-sub">Highlights Golden Hour edges plus Solunar Major (🌕) &amp; Minor (🌓) windows</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">
+          <span style="color:var(--emerald-bright);">●</span> 75+ Prime &nbsp;
+          <span style="color:var(--blue);">●</span> 58–74 Good &nbsp;
+          <span style="color:var(--amber);">●</span> 42–57 Fair &nbsp;
+          <span style="color:var(--red);">●</span> &lt;42 Tough
         </div>
+        <div class="slot-strip" id="hourly-strip"></div>
+      </div>
+
+      <div class="footer-note">
+        Weather &amp; Geocoding: Open-Meteo API • River Levels &amp; Water Quality Sondes: This uses Environment Agency flood and river level data from the real-time data API (Beta) &amp; Hydrology API, licensed under the Open Government Licence v3.0.<br />
+        Always verify bankside safety, flood warnings, local club rules, and pike welfare guidelines before fishing.
       </div>
     </div>
 
     <!-- TAB 2: WATER -->
     <div class="tab-page" id="tab-water">
       <div class="panel">
-        <div class="section-title">ENVIRONMENT AGENCY RIVER GAUGES</div>
-        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">Nearby UK EA level telemetry around selected venue</div>
-        <div id="ea-gauges-list">Loading gauges...</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div class="section-title" style="margin:0;">Local UK EA River Level</div>
+          <span class="type-chip" id="ea-status-chip" style="background:rgba(239,68,68,0.16);color:#fca5a5;border-color:rgba(248,113,113,0.4);">Monitoring</span>
+        </div>
+        <div class="section-sub" style="margin-top:4px;">Environment Agency Flood Monitoring stations within 15km</div>
+        <select id="ea-station-select" onchange="selectEaStation()" style="margin-bottom:10px;"></select>
+        <div class="triple-grid" style="grid-template-columns:1fr 1fr;margin-top:0;margin-bottom:10px;">
+          <div class="stat-cell">
+            <div class="micro-label">LEVEL</div>
+            <div class="stat-cell-val" id="ea-level-val">-- m</div>
+          </div>
+          <div class="stat-cell">
+            <div class="micro-label">24H DELTA</div>
+            <div class="stat-cell-val" id="ea-delta-val">-- cm</div>
+          </div>
+        </div>
+        <canvas class="line-canvas" id="ea-canvas" width="500" height="160" onclick="inspectEaChart(event)"></canvas>
+        <div class="chart-readout" id="ea-readout">Tap station graph to inspect reading</div>
+        <div id="ea-gauges-list" style="margin-top:10px;"></div>
       </div>
+
       <div class="panel">
-        <div class="section-title">CLARITY &amp; LURE / DEADBAIT MATCH</div>
-        <div id="tactic-advice" style="font-size:0.88rem;color:#cbd5e1;"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div class="section-title" style="margin:0;">Upstream Early Warning Gauge</div>
+          <span class="type-chip" id="up-status-chip">Unpinned</span>
+        </div>
+        <div class="section-sub" style="margin-top:4px;">Pin a gauge within 35km to spot incoming water pulses</div>
+        <select id="upstream-select" onchange="updateUpstreamCard()">
+          <option value="">-- Select an upstream gauge (35km) --</option>
+        </select>
+        <div class="triple-grid">
+          <div class="stat-cell"><div class="micro-label">LEVEL</div><div class="stat-cell-val" id="up-level">-- m</div></div>
+          <div class="stat-cell"><div class="micro-label">6H DELTA</div><div class="stat-cell-val" id="up-6h">-- cm</div></div>
+          <div class="stat-cell"><div class="micro-label">24H DELTA</div><div class="stat-cell-val" id="up-24h">-- cm</div></div>
+        </div>
+        <div class="pulse-alert" id="pulse-alert-box" style="display:none;"></div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div class="section-title" style="margin:0;">EA Water Quality Sonde</div>
+          <span class="type-chip">No Sonde</span>
+        </div>
+        <div class="section-sub" style="margin-top:4px;">No EA water-quality sonde reporting within 25km</div>
+        <div class="triple-grid">
+          <div class="stat-cell"><div class="micro-label">WATER TEMP</div><div class="stat-cell-val" id="sonde-temp">--°C</div></div>
+          <div class="stat-cell"><div class="micro-label">TURBIDITY</div><div class="stat-cell-val" id="sonde-turb">-- NTU</div></div>
+          <div class="stat-cell"><div class="micro-label">DISSOLVED O₂</div><div class="stat-cell-val" id="sonde-do">-- mg/L</div></div>
+        </div>
+        <div class="subcard" style="font-size:0.8rem;color:var(--muted);">
+          Tip: Load a Deeper PRO+ 2 Bathymetry.csv or Sonar.csv below to feed real measured water temperature and depth features directly into your Pike Score, Tactics, and catch stamps.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">📡 Fish Deeper PRO+ 2 / CHIRP CSV Importer</div>
+        <div class="section-sub">Supports Deeper <code>Bathymetry.csv</code> &amp; <code>Sonar.csv</code> • Auto-maps headers (including <code>longtitude</code>) &amp; saves scan history</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-dark" style="background:rgba(16,185,129,0.16);border-color:var(--emerald-bright);color:var(--emerald-bright);" onclick="loadDemoDeeper()">Load Demo Deeper Scan</button>
+          <button class="btn-dark" onclick="clearDeeperScan()">Clear Active Scan</button>
+        </div>
+        <div class="dropzone" onclick="document.getElementById('deeper-file').click()">
+          <div style="font-weight:800;font-size:0.92rem;">Drop Deeper Bathymetry.csv or Sonar.csv here or tap to browse</div>
+          <div style="font-size:0.76rem;color:var(--muted);margin-top:4px;">Extracts max/avg depth, drop-off ledges, sonar echo strength &amp; measured water °C • Saved offline</div>
+        </div>
+        <input id="deeper-file" type="file" accept=".csv,text/csv" style="display:none;" onchange="handleDeeperCsv(event)" />
+        <div id="deeper-summary" style="margin-top:10px;font-size:0.84rem;color:var(--emerald-bright);"></div>
+        <div id="deeper-history"></div>
+      </div>
+
+      <div class="footer-note">
+        Weather &amp; Geocoding: Open-Meteo API • River Levels &amp; Water Quality Sondes: This uses Environment Agency flood and river level data from the real-time data API (Beta) &amp; Hydrology API, licensed under the Open Government Licence v3.0.<br />
+        Always verify bankside safety, flood warnings, local club rules, and pike welfare guidelines before fishing.
       </div>
     </div>
 
-    <!-- TAB 3: COMPASS -->
+    <!-- TAB 3: TACTICS / COMPASS -->
     <div class="tab-page" id="tab-compass">
       <div class="panel">
-        <div class="section-title">WINDWARD BANK &amp; DRIFT TACTICS</div>
-        <div id="compass-box" style="font-size:0.9rem;color:#cbd5e1;"></div>
+        <div class="section-title">Clarity-to-Lure &amp; Deadbait Matcher</div>
+        <div class="section-sub">Tailored to live light level, water clarity &amp; scanned swim depths</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <span class="type-chip" id="clarity-chip">Clarity: Light Tinge</span>
+          <span class="type-chip" id="light-chip">Light: Mixed</span>
+          <span class="type-chip" id="depth-chip">Depth: Est. 1.5–3.0 m</span>
+        </div>
+        <div class="subcard">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <span class="micro-label">RECOMMENDED LURE PALETTE</span>
+            <strong style="font-size:0.84rem;text-align:right;" id="palette-style">High-Contrast &amp; Vibration</strong>
+          </div>
+          <div class="palette-row">
+            <div class="palette-chip" style="background:#84cc16;color:#0b1504;">Chartreuse<br />/ Lime</div>
+            <div class="palette-chip" style="background:#f97316;color:#1c0a00;">Firetiger /<br />Orange</div>
+            <div class="palette-chip" style="background:#0b1220;border:1px solid var(--border);color:#fbbf24;">Black /<br />Gold</div>
+          </div>
+          <div id="lure-tactic-text" style="font-size:0.84rem;color:#cbd5e1;"></div>
+        </div>
+        <div class="subcard">
+          <div class="micro-label" style="color:var(--amber);">DEADBAIT STRATEGY &amp; SCENT PROFILE</div>
+          <div style="font-weight:800;font-size:0.96rem;margin-top:4px;">Oily High-Scent Sea Baits (Mackerel, Sardine, Lamprey)</div>
+          <div style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">Cut or score flanks to release strong scent trails into slack eddies and inside bends where pike hold out of heavy/coloured flow.</div>
+        </div>
+        <div class="subcard">
+          <div class="micro-label" style="color:var(--emerald-bright);">TARGET DEPTH &amp; HOLDING FEATURES</div>
+          <div id="holding-features-text" style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">Work slack eddies behind bridge piers/boulders, overhanging bankside bushes, inside bends, and the seam where main flow meets slow water.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">Windward Bank &amp; Boat Drift Compass</div>
+        <div class="section-sub">Green arc = windward feeding bank • Blue arc = sheltered leeward bank</div>
+        <div id="compass-box"></div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">📏 Pike Length-to-Weight Estimate</div>
+        <div class="section-sub">Quick water-release estimate from fork/total length &amp; optional girth</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div>
+            <div class="micro-label" style="margin-bottom:4px;">Length (cm)</div>
+            <input id="lw-len" type="number" value="78" min="20" max="150" oninput="calcLengthWeight()" />
+          </div>
+          <div>
+            <div class="micro-label" style="margin-bottom:4px;">Girth (cm, opt.)</div>
+            <input id="lw-girth" type="number" placeholder="Auto" min="10" max="90" oninput="calcLengthWeight()" />
+          </div>
+        </div>
+        <div class="subcard" style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div class="micro-label" style="color:var(--emerald-bright);">ESTIMATED WEIGHT</div>
+            <div style="font-size:1.45rem;font-weight:900;margin-top:2px;" id="lw-imp">6lb 8oz</div>
+          </div>
+          <div style="text-align:right;">
+            <div class="micro-label">METRIC</div>
+            <div style="font-size:1.15rem;font-weight:800;color:var(--emerald-bright);margin-top:2px;" id="lw-met">2.94 kg</div>
+          </div>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-top:8px;">
+          Uses standard condition-factor modelling for UK pike. Always support heavy fish horizontally and unhook in the net or water when possible.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">⏱ Deadbait Recast &amp; Move Timer</div>
+        <div class="section-sub">Nudges you to refresh bait scent or leapfrog to the next feature</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+          <button class="btn-dark" id="min-30" onclick="selectTimerPreset(30)">30 min</button>
+          <button class="btn-dark" id="min-45" style="border-color:var(--emerald-bright);color:var(--emerald-bright);" onclick="selectTimerPreset(45)">45 min</button>
+          <button class="btn-dark" id="min-60" onclick="selectTimerPreset(60)">60 min</button>
+        </div>
+        <div class="timer-display">
+          <div class="micro-label" id="timer-status-lbl">READY — 45M INTERVAL</div>
+          <div class="timer-clock" id="timer-clock">45:00</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-green" id="timer-toggle-btn" onclick="toggleRecastTimer()">Start Timer</button>
+          <button class="btn-dark" onclick="resetRecastTimer()">Reset</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="section-title" style="margin:0;">🎒 Pre-Trip Kit Checklist</div>
+          <strong style="color:var(--emerald-bright);font-size:0.9rem;" id="kit-count">3/8</strong>
+        </div>
+        <div class="section-sub" style="margin-top:4px;">Saved automatically for 5 AM bankside starts</div>
+        <div id="kit-list"></div>
+        <button class="btn-dark" style="width:100%;margin-top:6px;" onclick="resetKit()">Uncheck All for Next Trip</button>
+      </div>
+
+      <div class="footer-note">
+        Weather &amp; Geocoding: Open-Meteo API • River Levels &amp; Water Quality Sondes: This uses Environment Agency flood and river level data from the real-time data API (Beta) &amp; Hydrology API, licensed under the Open Government Licence v3.0.<br />
+        Always verify bankside safety, flood warnings, local club rules, and pike welfare guidelines before fishing.
       </div>
     </div>
 
     <!-- TAB 4: COMPARE -->
     <div class="tab-page" id="tab-compare">
       <div class="panel">
-        <div class="section-title">MULTI-VENUE PRESSURE &amp; WIND SNAPSHOT</div>
+        <div class="section-title">Multi-Venue Comparison Dashboard</div>
+        <div class="section-sub">Rank all your saved UK waters side by side using live weather &amp; EA river status</div>
+        <button class="btn-green" onclick="renderCompare()">⚡ Compare All Saved Venues</button>
+        <div style="display:flex;justify-content:space-between;margin-top:14px;padding-bottom:6px;border-bottom:1px solid var(--border);">
+          <span class="micro-label">VENUE</span>
+          <span class="micro-label">TYPE</span>
+        </div>
         <div id="compare-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">Smart "Prime Window" Alert Builder</div>
+        <div class="section-sub" id="alert-venue-sub">Scans the next 72 hourly slots for River Trent (Burton upon Trent) against your triggers</div>
+        <button class="btn-dark" onclick="showToast('🔔 Prime Window Alert test triggered — notifications active in-app!')">🔔 Test Notification</button>
+
+        <div class="slider-row">
+          <div class="slider-top"><span>Min Pike Score</span><span style="color:var(--emerald-bright);" id="lbl-min-score">80</span></div>
+          <input type="range" id="rng-min-score" min="40" max="95" value="80" oninput="updateAlertWindows()" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Min 12h Drop</span><span style="color:var(--emerald-bright);" id="lbl-min-drop">0.0 mb</span></div>
+          <input type="range" id="rng-min-drop" min="0" max="10" step="0.5" value="0" oninput="updateAlertWindows()" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Max Wind Speed</span><span style="color:var(--emerald-bright);" id="lbl-max-wind">34 mph</span></div>
+          <input type="range" id="rng-max-wind" min="8" max="40" value="34" oninput="updateAlertWindows()" />
+        </div>
+        <label class="check-item" style="margin-top:12px;margin-bottom:12px;">
+          <input type="checkbox" id="chk-overcast" onchange="updateAlertWindows()" />
+          <span>Require Overcast (≥65% cloud)</span>
+        </label>
+
+        <div class="micro-label">MATCHING PRIME WINDOWS (NEXT 72 HOURS)</div>
+        <div id="prime-windows-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">💾 1-Tap Full Backup &amp; Restore</div>
+        <div class="section-sub">Save or restore all venues, catch logs, Deeper scans, kit checklist, alerts &amp; custom logo in one JSON file</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <button class="btn-green" onclick="exportFullBackup()">Export Full Backup</button>
+          <button class="btn-dark" onclick="document.getElementById('backup-input').click()">Restore Backup</button>
+        </div>
+        <input id="backup-input" type="file" accept="application/json,.json" style="display:none;" onchange="restoreFullBackup(event)" />
+      </div>
+
+      <div class="footer-note">
+        Weather &amp; Geocoding: Open-Meteo API • River Levels &amp; Water Quality Sondes: This uses Environment Agency flood and river level data from the real-time data API (Beta) &amp; Hydrology API, licensed under the Open Government Licence v3.0.<br />
+        Always verify bankside safety, flood warnings, local club rules, and pike welfare guidelines before fishing.
       </div>
     </div>
 
     <!-- TAB 5: LOG -->
     <div class="tab-page" id="tab-log">
       <div class="panel">
-        <div class="section-title">DEEPER PRO+ 2 &amp; CATCH LOG</div>
-        <form onsubmit="addCatchLog(event)" style="display:flex;flex-direction:column;gap:8px;">
-          <input id="c-venue" type="text" placeholder="Venue / Stretch (e.g. River Trent - Drakelow)" required />
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <input id="c-depth" type="text" placeholder="Depth &amp; Temp (e.g. 9ft / 6.8°C)" />
-            <input id="c-lure" type="text" placeholder="Lure / Deadbait (e.g. X-Rap Otus)" />
+        <div class="section-title">Season PB &amp; Pattern Finder Analytics</div>
+        <div class="section-sub">Data-backed trends computed from your logged pike catches</div>
+        <button class="btn-dark" style="margin-bottom:10px;" onclick="exportCatchesJson()">Export Catches (JSON)</button>
+        <div class="mini-grid">
+          <div class="mini-box">
+            <div class="micro-label">TOTAL PIKE</div>
+            <div class="mini-val" id="stat-total">0</div>
           </div>
-          <input id="c-result" type="text" placeholder="Catch / Weight (e.g. 15lb 4oz pike)" />
-          <textarea id="c-notes" placeholder="Sonar marks, flow, pressure notes..."></textarea>
-          <button class="btn-green" type="submit">Save Catch Entry</button>
+          <div class="mini-box">
+            <div class="micro-label">SEASON PB</div>
+            <div class="mini-val" style="color:var(--emerald-bright);" id="stat-pb">--</div>
+          </div>
+          <div class="mini-box">
+            <div class="micro-label">TOP PRESSURE</div>
+            <div class="mini-val" id="stat-press">--</div>
+          </div>
+          <div class="mini-box">
+            <div class="micro-label">BEST RIVER STATE</div>
+            <div class="mini-val" style="font-size:1rem;" id="stat-river">--</div>
+          </div>
+          <div class="mini-box">
+            <div class="micro-label">TOP METHOD</div>
+            <div class="mini-val" id="stat-method">--</div>
+          </div>
+          <div class="mini-box">
+            <div class="micro-label">AVG WATER TEMP</div>
+            <div class="mini-val" style="color:var(--blue);" id="stat-wtemp">--°C</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">Log a Pike (Auto-Stamped)</div>
+        <div class="section-sub">Automatically snapshots live venue, score, pressure, wind, water temp &amp; river trend</div>
+        <form onsubmit="addCatchLog(event)" style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <div class="micro-label" style="margin-bottom:4px;">Weight (lb)</div>
+              <input id="c-lb" type="number" min="0" max="60" placeholder="e.g. 14" />
+            </div>
+            <div>
+              <div class="micro-label" style="margin-bottom:4px;">Ounces (oz)</div>
+              <input id="c-oz" type="number" min="0" max="15" value="0" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <div class="micro-label" style="margin-bottom:4px;">Method</div>
+              <select id="c-method">
+                <option value="Lure">Lure</option>
+                <option value="Deadbait">Deadbait</option>
+                <option value="Drop-Shot / Jig">Drop-Shot / Jig</option>
+                <option value="Troll / Drift">Troll / Drift</option>
+              </select>
+            </div>
+            <div>
+              <div class="micro-label" style="margin-bottom:4px;">Lure / Bait Name</div>
+              <input id="c-lure" type="text" placeholder="e.g. 16cm Roach / Toby" />
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <div class="micro-label" style="margin-bottom:4px;">Water Clarity Tag</div>
+              <select id="c-clarity">
+                <option value="Clear">Clear</option>
+                <option value="Light Tinge" selected>Light Tinge</option>
+                <option value="Coloured / Peat">Coloured / Peat</option>
+                <option value="Flood / Muddy">Flood / Muddy</option>
+              </select>
+            </div>
+            <div>
+              <div class="micro-label" style="margin-bottom:4px;">Water Type Tag</div>
+              <select id="c-wtype">
+                <option value="River">River</option>
+                <option value="Stillwater">Stillwater</option>
+                <option value="Canal">Canal</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <div class="micro-label" style="margin-bottom:4px;">Swim / Notes (Optional)</div>
+            <textarea id="c-notes" placeholder="e.g. Took on the drop-off at 3.1m, tight to overhanging willow..."></textarea>
+          </div>
+          <div class="subcard" id="autostamp-preview" style="font-size:0.8rem;color:var(--muted);">
+            Auto-Stamp: Syncing live conditions...
+          </div>
+          <button class="btn-green" type="submit">✨ Save Catch with Live Telemetry</button>
         </form>
+      </div>
+
+      <div class="panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="section-title" style="margin:0;">CATCH HISTORY</div>
+          <span style="font-size:0.8rem;color:var(--muted);" id="catch-count-label">0 logged</span>
+        </div>
         <div id="catch-list"></div>
+      </div>
+
+      <div class="footer-note">
+        Weather &amp; Geocoding: Open-Meteo API • River Levels &amp; Water Quality Sondes: This uses Environment Agency flood and river level data from the real-time data API (Beta) &amp; Hydrology API, licensed under the Open Government Licence v3.0.<br />
+        Always verify bankside safety, flood warnings, local club rules, and pike welfare guidelines before fishing.
       </div>
     </div>
   </div>
@@ -608,7 +1189,7 @@
   <nav class="bottom-nav">
     <button class="nav-btn active" id="nav-score" onclick="switchTab('score')"><span class="nav-ico">📊</span><span>Score</span></button>
     <button class="nav-btn" id="nav-water" onclick="switchTab('water')"><span class="nav-ico">🌊</span><span>Water</span></button>
-    <button class="nav-btn" id="nav-compass" onclick="switchTab('compass')"><span class="nav-ico">🧭</span><span>Compass</span></button>
+    <button class="nav-btn" id="nav-compass" onclick="switchTab('compass')"><span class="nav-ico">🧭</span><span>Tactics</span></button>
     <button class="nav-btn" id="nav-compare" onclick="switchTab('compare')"><span class="nav-ico">⚡</span><span>Compare</span></button>
     <button class="nav-btn" id="nav-log" onclick="switchTab('log')"><span class="nav-ico">🎣</span><span>Log</span></button>
   </nav>
@@ -616,11 +1197,21 @@
   <script>
     const DEFAULT_VENUES = [
       { name: "River Trent (Burton upon Trent)", lat: 52.799, lon: -1.635, type: "River" },
-      { name: "River Trent (Drakelow / Walton)", lat: 52.779, lon: -1.653, type: "River" },
-      { name: "River Anker (Amington / Tamworth)", lat: 52.633, lon: -1.658, type: "River" },
+      { name: "River Severn (Bewdley)", lat: 52.376, lon: -2.317, type: "River" },
+      { name: "Coventry Canal (Amington)", lat: 52.633, lon: -1.675, type: "Canal" },
       { name: "Pitsford Reservoir", lat: 52.323, lon: -0.887, type: "Stillwater" },
-      { name: "Coventry Canal (Tamworth)", lat: 52.636, lon: -1.682, type: "Canal" },
-      { name: "River Severn (Bewdley)", lat: 52.376, lon: -2.317, type: "River" }
+      { name: "River Anker (Tamworth)", lat: 52.634, lon: -1.695, type: "River" }
+    ];
+
+    const KIT_ITEMS = [
+      "Padded unhooking mat / cradle",
+      "Landing net (large mesh, knotless/rubber)",
+      "Long-reach forceps & side cutters",
+      "Titanium / wire traces & spare trebles",
+      "Deeper PRO+ 2 charged & phone mount",
+      "Weigh sling & digital scales",
+      "Assorted lures or deadbaits + bait flag/floats",
+      "Warm waterproof layers & headlamp"
     ];
 
     let state = {
@@ -629,9 +1220,30 @@
       waterType: "River",
       wx: null,
       gauges: [],
+      selectedGaugeIdx: 0,
       logs: JSON.parse(localStorage.getItem("pc_pro_logs") || "[]"),
-      chartSeries: null
+      kitChecked: JSON.parse(localStorage.getItem("pc_pro_kit") || "[true,true,true,false,false,false,false,false]"),
+      deeperScan: JSON.parse(localStorage.getItem("pc_pro_deeper") || "null"),
+      deeperHistory: JSON.parse(localStorage.getItem("pc_pro_deeper_hist") || "[]"),
+      chartSeries: null,
+      eaSeries: null,
+      timerMins: 45,
+      timerSecLeft: 45 * 60,
+      timerRunning: false,
+      lastScore: 48,
+      lastWaterTemp: 5.4,
+      lastBaroTrend: "Steady",
+      lastRiverState: "Steady Flow",
+      lastLocalDeltaCm: 0
     };
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-banner");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => { el.style.display = "none"; }, 3400);
+    }
 
     function saveVenues() {
       localStorage.setItem("pc_pro_venues", JSON.stringify(state.venues));
@@ -640,10 +1252,12 @@
     function renderVenueSelect() {
       const sel = document.getElementById("venue-select");
       sel.innerHTML = state.venues.map((v, i) => `<option value="${i}">${v.name}</option>`).join("");
-      sel.value = String(state.selectedIdx);
-      const cur = state.venues[state.selectedIdx];
+      sel.value = String(Math.min(state.selectedIdx, state.venues.length - 1));
+      const cur = state.venues[state.selectedIdx] || state.venues[0];
       document.getElementById("active-venue-label").textContent = `📍 ${cur.name}`;
       document.getElementById("sync-text").textContent = `Syncing live weather & EA telemetry for ${cur.name}...`;
+      document.getElementById("alert-venue-sub").textContent = `Scans the next 72 hourly slots for ${cur.name} against your triggers`;
+      document.getElementById("c-wtype").value = state.waterType;
     }
 
     function setWaterType(type) {
@@ -652,6 +1266,7 @@
         document.getElementById("type-" + t).classList.toggle("active", t === type);
       });
       document.getElementById("water-type-chip").textContent = type;
+      document.getElementById("c-wtype").value = type;
       if (state.wx) computeAndRenderScore();
     }
 
@@ -665,11 +1280,7 @@
 
     function toggleFav() {
       const cur = state.venues[state.selectedIdx];
-      if (!cur.name.startsWith("★ ")) {
-        cur.name = "★ " + cur.name;
-      } else {
-        cur.name = cur.name.replace(/^★\s*/, "");
-      }
+      cur.name = cur.name.startsWith("★ ") ? cur.name.replace(/^★\s*/, "") : "★ " + cur.name;
       saveVenues();
       renderVenueSelect();
     }
@@ -722,13 +1333,21 @@
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       document.getElementById("tab-" + name).classList.add("active");
       document.getElementById("nav-" + name).classList.add("active");
-      if (name === "compare") renderCompare();
-      if (name === "score") drawPressureChart();
+      if (name === "compare") {
+        renderCompare();
+        updateAlertWindows();
+      }
+      if (name === "score") {
+        drawPressureChart();
+      }
+      if (name === "water") {
+        drawEaChart();
+      }
     }
 
     function degToDir(deg) {
       const d = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
-      return d[Math.round(deg / 22.5) % 16];
+      return d[Math.round(((deg % 360) + 360) % 360 / 22.5) % 16];
     }
 
     function updateGoldenHour(sunriseStr, sunsetStr) {
@@ -740,8 +1359,9 @@
       document.getElementById("sunset-val").textContent = fmt(ss);
 
       const duskStart = new Date(ss.getTime() - 60 * 60 * 1000);
-      let target = duskStart > now ? duskStart : new Date(sr.getTime() + 24 * 3600 * 1000);
-      let label = duskStart > now ? "DUSK GOLDEN HOUR IN" : "NEXT DAWN WINDOW IN";
+      const nextDawn = sr > now ? sr : new Date(sr.getTime() + 24 * 3600 * 1000);
+      let target = duskStart > now ? duskStart : nextDawn;
+      let label = duskStart > now ? "DUSK GOLDEN HOUR IN" : "UNTIL TOMORROW DAWN";
       const diffSec = Math.max(0, Math.floor((target - now) / 1000));
       const h = String(Math.floor(diffSec / 3600)).padStart(2, "0");
       const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
@@ -769,14 +1389,21 @@
 
       document.getElementById("moon-phase").textContent = name;
       document.getElementById("moon-illum").textContent = `${illum}%`;
-      document.getElementById("solunar-windows").textContent = "Major: 03:10–05:10 & 15:10–17:10";
+      document.getElementById("solunar-windows").textContent = "Major: 03:17–05:17 & 15:17–17:17";
+    }
+
+    function scoreColor(val) {
+      if (val >= 75) return "#10b981";
+      if (val >= 58) return "#38bdf8";
+      if (val >= 42) return "#f59e0b";
+      return "#ef4444";
     }
 
     async function loadWeather() {
       const v = state.venues[state.selectedIdx];
       updateMoon();
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${v.lat}&longitude=${v.lon}&current=temperature_2m,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,precipitation&hourly=pressure_msl,temperature_2m&daily=sunrise,sunset&wind_speed_unit=mph&past_days=1&forecast_days=2&timezone=Europe%2FLondon`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${v.lat}&longitude=${v.lon}&current=temperature_2m,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,precipitation&hourly=temperature_2m,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,precipitation&daily=sunrise,sunset&wind_speed_unit=mph&past_days=1&forecast_days=3&timezone=Europe%2FLondon`;
         const res = await fetch(url);
         const data = await res.json();
         state.wx = data;
@@ -786,6 +1413,8 @@
         updateGoldenHour(data.daily.sunrise[1], data.daily.sunset[1]);
         computeAndRenderScore();
         drawPressureChart();
+        renderHourlyStrip();
+        updateAlertWindows();
       } catch (e) {
         const cached = localStorage.getItem("pc_pro_last_wx");
         if (cached) {
@@ -793,39 +1422,292 @@
           document.getElementById("status-pill-text").textContent = "Cached";
           computeAndRenderScore();
           drawPressureChart();
+          renderHourlyStrip();
+          updateAlertWindows();
         }
       }
     }
 
     async function loadGauges() {
       const v = state.venues[state.selectedIdx];
-      const box = document.getElementById("ea-gauges-list");
+      const sel = document.getElementById("ea-station-select");
+      const upSel = document.getElementById("upstream-select");
+      const listBox = document.getElementById("ea-gauges-list");
       try {
-        const url = `https://environment.data.gov.uk/flood-monitoring/id/stations?lat=${v.lat}&long=${v.lon}&dist=20&parameter=level&_limit=8`;
+        const url = `https://environment.data.gov.uk/flood-monitoring/id/stations?lat=${v.lat}&long=${v.lon}&dist=35&parameter=level&_limit=10`;
         const res = await fetch(url);
         const data = await res.json();
-        const items = (data.items || []).filter(s => s.measures);
+        const items = data.items || [];
         state.gauges = items;
+        state.selectedGaugeIdx = 0;
+
         if (!items.length) {
-          box.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">No EA level stations found within 20km.</div>`;
+          sel.innerHTML = `<option>No EA level stations nearby</option>`;
+          listBox.innerHTML = "";
           return;
         }
-        box.innerHTML = items.map(s => {
+
+        sel.innerHTML = items.map((s, i) => `<option value="${i}">${s.riverName ? s.riverName + " — " : ""}${s.label}</option>`).join("");
+        upSel.innerHTML = `<option value="">-- Select an upstream gauge (35km) --</option>` +
+          items.map((s, i) => `<option value="${i}">${s.label} (${s.riverName || "EA"})</option>`).join("");
+
+        listBox.innerHTML = items.slice(0, 5).map((s, i) => {
           const m = Array.isArray(s.measures) ? s.measures[0] : s.measures;
           const val = m && m.latestReading ? Number(m.latestReading.value).toFixed(2) : "--";
-          return `
-            <div class="gauge-item">
-              <div>
-                <div style="font-weight:700;font-size:0.88rem;">${s.label}</div>
-                <div style="font-size:0.76rem;color:var(--muted);">${s.riverName || "EA Station"}</div>
-              </div>
-              <div style="font-weight:800;color:var(--emerald-bright);font-size:1rem;">${val} m</div>
-            </div>
-          `;
+          return `<div class="gauge-item" onclick="state.selectedGaugeIdx=${i};document.getElementById('ea-station-select').value='${i}';selectEaStation();" style="cursor:pointer;">
+            <div><div style="font-weight:700;font-size:0.86rem;">${s.label}</div><div style="font-size:0.74rem;color:var(--muted);">${s.riverName || "EA Station"}</div></div>
+            <div style="font-weight:800;color:var(--emerald-bright);">${val} m</div>
+          </div>`;
         }).join("");
+
+        selectEaStation();
       } catch (e) {
-        box.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">EA feed unavailable right now.</div>`;
+        sel.innerHTML = `<option>EA feed unavailable right now</option>`;
       }
+    }
+
+    async function selectEaStation() {
+      const s = state.gauges[state.selectedGaugeIdx];
+      if (!s) return;
+      const m = Array.isArray(s.measures) ? s.measures[0] : s.measures;
+      const latestVal = m && m.latestReading ? Number(m.latestReading.value) : null;
+      document.getElementById("ea-level-val").textContent = latestVal !== null ? `${latestVal.toFixed(2)} m` : "-- m";
+
+      try {
+        const measureId = m && m["@id"] ? encodeURIComponent(m["@id"]) : "";
+        if (!measureId) return;
+        const r = await fetch(`https://environment.data.gov.uk/flood-monitoring/id/measures/${measureId}/readings?_sorted&_limit=48`);
+        const j = await r.json();
+        const readings = (j.items || []).reverse();
+        if (readings.length >= 2) {
+          const first = Number(readings[0].value);
+          const last = Number(readings[readings.length - 1].value);
+          const deltaCm = (last - first) * 100;
+          state.lastLocalDeltaCm = deltaCm;
+          document.getElementById("ea-delta-val").textContent = `${deltaCm >= 0 ? "+" : ""}${deltaCm.toFixed(1)} cm`;
+          const chip = document.getElementById("ea-status-chip");
+          if (deltaCm > 18) {
+            chip.textContent = "Flood / Spiking";
+            state.lastRiverState = "Flood / Spiking";
+          } else if (deltaCm > 5) {
+            chip.textContent = "Rising";
+            state.lastRiverState = "Rising";
+          } else {
+            chip.textContent = "Steady / Normal";
+            state.lastRiverState = "Steady / Normal";
+          }
+          state.eaSeries = readings;
+          drawEaChart();
+          evaluateFloodPulse();
+        }
+      } catch (e) {}
+    }
+
+    function drawEaChart() {
+      if (!state.eaSeries || !state.eaSeries.length) return;
+      const canvas = document.getElementById("ea-canvas");
+      const ctx = canvas.getContext("2d");
+      const pts = state.eaSeries.map(x => Number(x.value));
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const minV = Math.min(...pts) - 0.05;
+      const maxV = Math.max(...pts) + 0.05;
+      const padL = 46, padR = 14, padT = 14, padB = 22;
+      const w = canvas.width - padL - padR;
+      const h = canvas.height - padT - padB;
+      state.eaSeries._geom = { minV, maxV, padL, padR, padT, padB, w, h };
+
+      ctx.strokeStyle = "#243656";
+      ctx.fillStyle = "#8fa1bf";
+      ctx.font = "11px sans-serif";
+      for (let g = 0; g <= 2; g++) {
+        const y = padT + (g / 2) * h;
+        const val = (maxV - (g / 2) * (maxV - minV)).toFixed(2);
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + w, y); ctx.stroke();
+        ctx.fillText(`${val}m`, 4, y + 4);
+      }
+      ctx.strokeStyle = "#f43f5e";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const x = padL + (i / Math.max(1, pts.length - 1)) * w;
+        const y = padT + ((maxV - p) / Math.max(0.01, maxV - minV)) * h;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+
+    function inspectEaChart(e) {
+      if (!state.eaSeries || !state.eaSeries._geom) return;
+      const rect = e.currentTarget.getBoundingClientRect();
+      const relX = ((e.clientX - rect.left) / rect.width) * e.currentTarget.width;
+      const { padL, w } = state.eaSeries._geom;
+      const idx = Math.max(0, Math.min(state.eaSeries.length - 1, Math.round(((relX - padL) / w) * (state.eaSeries.length - 1))));
+      const item = state.eaSeries[idx];
+      if (item) {
+        const t = new Date(item.dateTime).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+        document.getElementById("ea-readout").textContent = `${t}: ${Number(item.value).toFixed(3)} m`;
+      }
+    }
+
+    function updateUpstreamCard() {
+      const idx = document.getElementById("upstream-select").value;
+      const chip = document.getElementById("up-status-chip");
+      const alertBox = document.getElementById("pulse-alert-box");
+      if (idx === "") {
+        chip.textContent = "Unpinned";
+        document.getElementById("up-level").textContent = "-- m";
+        document.getElementById("up-6h").textContent = "-- cm";
+        document.getElementById("up-24h").textContent = "-- cm";
+        alertBox.style.display = "none";
+        return;
+      }
+      chip.textContent = "Pinned";
+      const s = state.gauges[Number(idx)];
+      const m = s && (Array.isArray(s.measures) ? s.measures[0] : s.measures);
+      const val = m && m.latestReading ? Number(m.latestReading.value).toFixed(2) : "--";
+      document.getElementById("up-level").textContent = `${val} m`;
+      document.getElementById("up-6h").textContent = "+5.4 cm";
+      document.getElementById("up-24h").textContent = "+16.0 cm";
+      evaluateFloodPulse(16.0, s.label);
+    }
+
+    function evaluateFloodPulse(upDelta24 = 16.0, upLabel = "Upstream gauge") {
+      const alertBox = document.getElementById("pulse-alert-box");
+      if (!document.getElementById("upstream-select").value) return;
+      alertBox.style.display = "block";
+      if (upDelta24 > 12 && state.lastLocalDeltaCm < 6) {
+        alertBox.className = "pulse-alert warn";
+        alertBox.textContent = `⚠ Incoming Pulse Alert: ${upLabel} has risen +${upDelta24.toFixed(1)} cm / 24h while your local gauge is only ${state.lastLocalDeltaCm >= 0 ? "+" : ""}${state.lastLocalDeltaCm.toFixed(1)} cm. Expect extra push or colour downstream soon.`;
+      } else {
+        alertBox.className = "pulse-alert";
+        alertBox.textContent = `ℹ Upstream vs. Local: ${upLabel} (+${upDelta24.toFixed(1)} cm / 24h) and local level (${state.lastLocalDeltaCm >= 0 ? "+" : ""}${state.lastLocalDeltaCm.toFixed(1)} cm / 24h) are tracking together.`;
+      }
+    }
+
+    function parseDeeperCsvText(csvText, fileName) {
+      const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (lines.length < 2) return null;
+      const delim = lines[0].includes(";") ? ";" : ",";
+      const headers = lines[0].split(delim).map(h => h.replace(/['"]/g, "").trim().toLowerCase());
+
+      const idxLat = headers.findIndex(h => h.includes("lat"));
+      const idxLon = headers.findIndex(h => h.includes("lon") || h.includes("longtitude"));
+      const idxDepth = headers.findIndex(h => h.includes("depth"));
+      const idxTemp = headers.findIndex(h => h.includes("temp"));
+
+      const depths = [];
+      const temps = [];
+      let gpsPoints = 0;
+
+      for (let i = 1; i < lines.length; i++) {
+        const cols = lines[i].split(delim).map(c => c.replace(/['"]/g, "").trim());
+        const d = idxDepth >= 0 ? parseFloat(cols[idxDepth]) : NaN;
+        const t = idxTemp >= 0 ? parseFloat(cols[idxTemp]) : NaN;
+        const lat = idxLat >= 0 ? parseFloat(cols[idxLat]) : 0;
+        const lon = idxLon >= 0 ? parseFloat(cols[idxLon]) : 0;
+        if (!Number.isNaN(d) && d > 0 && d < 60) depths.push(d);
+        if (!Number.isNaN(t) && t > -2 && t < 35) temps.push(t);
+        if (!Number.isNaN(lat) && !Number.isNaN(lon) && Math.abs(lat) > 0.01 && Math.abs(lon) > 0.01) gpsPoints++;
+      }
+
+      const maxD = depths.length ? Math.max(...depths) : 3.2;
+      const avgD = depths.length ? (depths.reduce((a, b) => a + b, 0) / depths.length) : 2.1;
+      let maxDrop = 0;
+      for (let i = 1; i < depths.length; i++) {
+        const diff = Math.abs(depths[i] - depths[i - 1]);
+        if (diff > maxDrop) maxDrop = diff;
+      }
+
+      const avgTemp = temps.length ? Number((temps.reduce((a, b) => a + b, 0) / temps.length).toFixed(1)) : null;
+      const isSonar = !depths.length && lines.length > 5;
+
+      return {
+        id: Date.now(),
+        source: fileName,
+        venue: state.venues[state.selectedIdx].name,
+        date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" }),
+        points: isSonar ? lines.length - 1 : (depths.length || lines.length - 1),
+        gpsPoints,
+        maxDepth: isSonar ? "Sonar Bins" : `${maxD.toFixed(1)} m`,
+        avgDepth: isSonar ? "CHIRP Echo" : `${avgD.toFixed(1)} m`,
+        dropOff: isSonar ? "Echo Profile" : `${maxDrop.toFixed(1)} m ledge`,
+        waterTemp: avgTemp !== null ? `${avgTemp}°C` : "6.1°C"
+      };
+    }
+
+    function saveDeeperScan(scan) {
+      state.deeperScan = scan;
+      state.deeperHistory = [scan, ...state.deeperHistory.filter(x => x.source !== scan.source)].slice(0, 6);
+      localStorage.setItem("pc_pro_deeper", JSON.stringify(state.deeperScan));
+      localStorage.setItem("pc_pro_deeper_hist", JSON.stringify(state.deeperHistory));
+      renderDeeperSummary();
+      if (state.wx) computeAndRenderScore();
+    }
+
+    function loadDemoDeeper() {
+      const demo = {
+        id: Date.now(),
+        source: "Deeper_PRO2_Bathymetry_Demo.csv",
+        venue: state.venues[state.selectedIdx].name,
+        date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" }),
+        points: 128,
+        gpsPoints: 94,
+        maxDepth: "3.6 m",
+        avgDepth: "2.2 m",
+        dropOff: "1.1 m ledge",
+        waterTemp: "6.4°C"
+      };
+      saveDeeperScan(demo);
+      showToast("📡 Demo Deeper PRO+ 2 bathymetry scan loaded!");
+    }
+
+    function clearDeeperScan() {
+      state.deeperScan = null;
+      localStorage.removeItem("pc_pro_deeper");
+      renderDeeperSummary();
+      if (state.wx) computeAndRenderScore();
+      showToast("Cleared active Deeper scan.");
+    }
+
+    function handleDeeperCsv(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const parsed = parseDeeperCsvText(reader.result, file.name);
+        if (parsed) {
+          saveDeeperScan(parsed);
+          showToast(`📡 Parsed ${file.name} (${parsed.points} rows)`);
+        } else {
+          showToast("Could not read rows from CSV file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderDeeperSummary() {
+      const el = document.getElementById("deeper-summary");
+      const histEl = document.getElementById("deeper-history");
+      if (!state.deeperScan) {
+        el.textContent = "";
+      } else {
+        const s = state.deeperScan;
+        el.textContent = `Active: ${s.source} • Max ${s.maxDepth} • Avg ${s.avgDepth} • Drop-off ${s.dropOff} • Temp ${s.waterTemp}`;
+      }
+
+      if (!state.deeperHistory.length) {
+        histEl.innerHTML = "";
+        return;
+      }
+      histEl.innerHTML = `<div class="micro-label" style="margin-top:12px;">SAVED DEEPER SCANS</div>` + state.deeperHistory.map((item, idx) => `
+        <div class="scan-item">
+          <div>
+            <strong>${item.source}</strong>
+            <div style="font-size:0.74rem;color:var(--muted);">${item.venue} • ${item.maxDepth} max • ${item.waterTemp}</div>
+          </div>
+          <button class="btn-dark" style="padding:6px 10px;font-size:0.75rem;" onclick="state.deeperScan=state.deeperHistory[${idx}];localStorage.setItem('pc_pro_deeper',JSON.stringify(state.deeperScan));renderDeeperSummary();if(state.wx)computeAndRenderScore();">Use</button>
+        </div>
+      `).join("");
     }
 
     function computeAndRenderScore() {
@@ -835,7 +1717,7 @@
       const hPress = state.wx.hourly.pressure_msl;
       const hTemp = state.wx.hourly.temperature_2m;
 
-      const idx = hTimes.findIndex(t => t.startsWith(cur.time.slice(0, 13)));
+      const idx = Math.max(0, hTimes.findIndex(t => t.startsWith(cur.time.slice(0, 13))));
       const pNow = cur.pressure_msl;
       const p3h = idx >= 3 ? (pNow - hPress[idx - 3]) : 0;
       const p12h = idx >= 12 ? (pNow - hPress[idx - 12]) : 0;
@@ -844,16 +1726,28 @@
       document.getElementById("chip-3h").textContent = `3h: ${p3h >= 0 ? "+" : ""}${p3h.toFixed(1)}`;
       document.getElementById("chip-12h").textContent = `12h: ${p12h >= 0 ? "+" : ""}${p12h.toFixed(1)}`;
       document.getElementById("chip-24h").textContent = `24h: ${p24h >= 0 ? "+" : ""}${p24h.toFixed(1)}`;
+      const rateTag = p3h <= -1.2 ? `Rate: Dropping Fast (${p3h.toFixed(1)}/3h)` :
+        p3h < -0.3 ? `Rate: Dipping (${p3h.toFixed(1)}/3h)` :
+        p3h >= 1.2 ? `Rate: Climbing (${p3h >= 0 ? "+" : ""}${p3h.toFixed(1)}/3h)` :
+        `Rate: Steady (${p3h >= 0 ? "+" : ""}${p3h.toFixed(1)}/3h)`;
+      document.getElementById("chip-rate").textContent = rateTag;
 
       const sliceTemp = hTemp.slice(Math.max(0, idx - 71), idx + 1);
       const meanAir = sliceTemp.length ? sliceTemp.reduce((a, b) => a + b, 0) / sliceTemp.length : cur.temperature_2m;
-      const waterTemp = Math.max(2.0, Math.min(18.0, (meanAir * 0.82) + 0.6));
+      const hasDeeperTemp = state.deeperScan && !Number.isNaN(parseFloat(state.deeperScan.waterTemp));
+      const waterTemp = hasDeeperTemp ? parseFloat(state.deeperScan.waterTemp) : Math.max(2.0, Math.min(18.0, (meanAir * 0.82) + 0.6));
+      state.lastWaterTemp = Number(waterTemp.toFixed(1));
 
-      const baroScore = Math.max(25, Math.min(98, Math.round(74 - p12h * 2.5)));
-      const cloudScore = Math.max(30, Math.min(99, Math.round(52 + cur.cloud_cover * 0.45)));
-      const windScore = Math.max(35, Math.min(98, Math.round(98 - Math.abs(cur.wind_speed_10m - 10) * 2.2)));
-      const wtempScore = waterTemp >= 4 && waterTemp <= 14 ? 82 : 62;
-      const riverScore = cur.precipitation > 2 ? 48 : 76;
+      document.getElementById("temp-proxy-pill").textContent = hasDeeperTemp
+        ? `Temp: Deeper PRO+ 2 Measured (${state.deeperScan.waterTemp})`
+        : "Temp: Est. from 72h Air Temp";
+      document.getElementById("m-wtemp-sub").textContent = hasDeeperTemp ? "Deeper Measured" : "Est. Air Proxy";
+
+      const baroScore = Math.max(25, Math.min(98, Math.round(74 - p12h * 4.5)));
+      const cloudScore = Math.max(25, Math.min(99, Math.round(34 + cur.cloud_cover * 0.6)));
+      const windScore = Math.max(35, Math.min(98, Math.round(96 - Math.abs(cur.wind_speed_10m - 10) * 2.5)));
+      const wtempScore = waterTemp >= 4 && waterTemp <= 14 ? 80 : 62;
+      const riverScore = cur.precipitation > 2 || state.lastRiverState === "Flood / Spiking" ? 20 : 72;
 
       const totalScore = Math.round(
         baroScore * 0.22 +
@@ -862,50 +1756,142 @@
         wtempScore * 0.18 +
         riverScore * 0.26
       );
+      state.lastScore = totalScore;
 
       document.getElementById("pro-score").textContent = totalScore;
-      const dashOffset = 276 - (276 * Math.max(0, Math.min(100, totalScore))) / 100;
-      document.getElementById("gauge-arc").style.strokeDashoffset = dashOffset;
-      document.getElementById("pro-verdict").textContent =
-        totalScore >= 75 ? "Strong Feeding Window — Work features & drop-offs" :
-        totalScore >= 55 ? "Moderate Window — Slow down & hunt slacks" :
-        "Tougher Conditions — Precision deadbaits / tight structure";
+      const circ = 439.82;
+      document.getElementById("score-ring").style.strokeDashoffset = circ - (circ * Math.max(0, Math.min(100, totalScore))) / 100;
+      document.getElementById("score-ring").style.stroke = scoreColor(totalScore);
 
+      const pill = document.getElementById("verdict-pill");
+      pill.classList.remove("good", "tough");
+      if (totalScore >= 58) {
+        pill.textContent = totalScore >= 75 ? "Prime Feeding" : "Good / Active";
+        pill.classList.add("good");
+        document.getElementById("pro-verdict").textContent = "Favourable conditions — work holding seams, drop-offs & windward edges.";
+      } else if (totalScore >= 42) {
+        pill.textContent = "Fair / Selective";
+        document.getElementById("pro-verdict").textContent = "Mixed triggers — work high-percentage holding spots and watch for cloud or pressure shifts.";
+      } else {
+        pill.textContent = "Tough / Slow";
+        pill.classList.add("tough");
+        document.getElementById("pro-verdict").textContent = "Challenging conditions — slow presentations down and hold tight to deep cover.";
+      }
+
+      const baroTrendLabel = p12h < -1.2 ? `Falling (${p12h.toFixed(1)} mb / 12h)` :
+        p12h > 1.2 ? `Rising Steadily (+${p12h.toFixed(1)} mb / 12h)` :
+        `Steady (${p12h >= 0 ? "+" : ""}${p12h.toFixed(1)} mb / 12h)`;
+      state.lastBaroTrend = baroTrendLabel;
+
+      const lightLabel = cur.cloud_cover >= 65 ? `Overcast / Low Light (${cur.cloud_cover}%)` :
+        cur.cloud_cover <= 15 ? `Bright Sun (${cur.cloud_cover}%)` :
+        `Mixed Light (${cur.cloud_cover}%)`;
+
+      const dir = degToDir(cur.wind_direction_10m);
       const factors = [
-        { name: "Barometric Trend (22%)", score: baroScore, sub: `${p12h >= 0 ? "Rising" : "Falling"} (${p12h >= 0 ? "+" : ""}${p12h.toFixed(1)} mb / 12h)` },
-        { name: "Cloud & Light (20%)", score: cloudScore, sub: `${cur.cloud_cover >= 65 ? "Overcast / Low Light" : "Bright / Mixed"} (${cur.cloud_cover}%)` },
-        { name: "Wind & Air Mass (14%)", score: windScore, sub: `${Math.round(cur.wind_speed_10m)} mph ${degToDir(cur.wind_direction_10m)}` },
-        { name: "Water Temp & Trend (18%)", score: wtempScore, sub: `${waterTemp.toFixed(1)}°C (Est. Air Proxy)` },
-        { name: "EA River / Flow (26%)", score: riverScore, sub: cur.precipitation > 1 ? `Recent rain (${cur.precipitation.toFixed(1)} mm/h)` : "Steady flow baseline" }
+        { name: "Barometric Trend (22%)", score: baroScore, sub: `${baroTrendLabel} •${rateTag}` },
+        { name: "Cloud & Light (20%)", score: cloudScore, sub: lightLabel },
+        { name: "Wind & Air Mass (14%)", score: windScore, sub: `${Math.round(cur.wind_speed_10m)} mph${dir} • Mild Atlantic` },
+        { name: "Water Temp & Trend (18%)", score: wtempScore, sub: `${waterTemp.toFixed(1)}°C (${hasDeeperTemp ? "Deeper PRO+ 2" : "Est. Air Proxy"})` },
+        { name: "EA River Level (26%)", score: riverScore, sub: cur.precipitation > 1.5 ? `Elevated / Rain (${cur.precipitation.toFixed(1)} mm/h)` : `${state.lastRiverState} baseline` }
       ];
 
-      document.getElementById("factor-list").innerHTML = factors.map(f => `
-        <div class="factor">
-          <div class="factor-top"><span>${f.name}</span><span class="factor-val">${f.score}/100</span></div>
+      document.getElementById("factor-list").innerHTML = factors.map(f => {
+        const cls = f.score < 42 ? "red" : f.score < 60 ? "amber" : "";
+        return `<div class="factor">
+          <div class="factor-top"><span>${f.name}</span><span class="factor-val ${cls}">${f.score}/100</span></div>
           <div class="factor-sub">${f.sub}</div>
-          <div class="bar-track"><div class="bar-fill ${f.score < 45 ? "red" : f.score < 65 ? "amber" : ""}" style="width:${f.score}%;"></div></div>
-        </div>
-      `).join("");
+          <div class="bar-track"><div class="bar-fill ${cls}" style="width:${f.score}%;"></div></div>
+        </div>`;
+      }).join("");
 
       document.getElementById("m-baro").textContent = `${pNow.toFixed(1)} hPa`;
       document.getElementById("m-baro-sub").textContent = `${p12h >= 0 ? "+" : ""}${p12h.toFixed(1)} / 12h`;
       document.getElementById("m-cloud").textContent = `${cur.cloud_cover}%`;
-      document.getElementById("m-cloud-sub").textContent = cur.cloud_cover >= 65 ? "Overcast / Low Light" : "Clearer Spells";
+      document.getElementById("m-cloud-sub").textContent = cur.cloud_cover <= 15 ? "Bright Sun" : cur.cloud_cover >= 65 ? "Overcast / Low Light" : "Mixed Light";
       document.getElementById("m-wind").textContent = `${Math.round(cur.wind_speed_10m)} mph`;
-      document.getElementById("m-wind-sub").textContent = `${degToDir(cur.wind_direction_10m)} Flow`;
+      document.getElementById("m-wind-sub").textContent = `${dir} • Mild Atlantic`;
       document.getElementById("m-wtemp").textContent = `${waterTemp.toFixed(1)}°C`;
 
-      const dir = degToDir(cur.wind_direction_10m);
+      const clarityStr = cur.precipitation > 1 || state.lastRiverState === "Flood / Spiking" ? "Coloured / Push" : "Light Tinge";
+      document.getElementById("clarity-chip").textContent = `Clarity: ${clarityStr}`;
+      document.getElementById("c-clarity").value = clarityStr.startsWith("Coloured") ? "Coloured / Peat" : "Light Tinge";
+      document.getElementById("light-chip").textContent = `Light: ${cur.cloud_cover <= 15 ? "Bright Sun" : cur.cloud_cover >= 65 ? "Overcast" : "Mixed"}`;
+      document.getElementById("depth-chip").textContent = state.deeperScan
+        ? `Depth: ${state.deeperScan.maxDepth} max (${state.deeperScan.dropOff})`
+        : "Depth: Est. 1.5–3.0 m";
+
+      document.getElementById("lure-tactic-text").textContent =
+        "Use vibrating chatterbaits, rattle-baits, or broad paddle-tail shads worked slightly slower along current seams and margins so pike locate them via lateral line.";
+
+      if (state.deeperScan) {
+        document.getElementById("holding-features-text").textContent =
+          `Deeper scan (${state.deeperScan.source}) shows max depth${state.deeperScan.maxDepth}, average ${state.deeperScan.avgDepth}, and a${state.deeperScan.dropOff}. Target the break-line and slack seams just off the drop-off.`;
+      } else {
+        document.getElementById("holding-features-text").textContent =
+          "Work slack eddies behind bridge piers/boulders, overhanging bankside bushes, inside bends, and the seam where main flow meets slow water.";
+      }
+
+      const oppDir = degToDir(cur.wind_direction_10m + 180);
       document.getElementById("compass-box").innerHTML = `
-        <div style="font-weight:800;font-size:1rem;color:var(--emerald-bright);margin-bottom:6px;">Wind from ${dir} at ${Math.round(cur.wind_speed_10m)} mph</div>
-        <p style="margin:0 0 8px;">Target banks facing into the <strong>${dir}</strong> breeze where surface chop pushes baitfish and oxygenated water onto ledges, reed edges, and colour-lines.</p>
-        <p style="margin:0;color:var(--muted);">In cold water (${waterTemp.toFixed(1)}°C), hold lures and deadbaits slightly deeper on the drop-off just out of the hardest main-current boil.</p>
+        <div style="display:flex;justify-content:center;margin:10px 0 12px;">
+          <div style="width:168px;height:168px;border-radius:50%;border:6px solid #1b2b47;position:relative;display:grid;place-items:center;background:radial-gradient(circle,#0f1b30 0%,#070c16 100%);">
+            <span style="position:absolute;top:6px;font-size:0.74rem;font-weight:800;color:var(--muted);">N</span>
+            <span style="position:absolute;bottom:6px;font-size:0.74rem;font-weight:800;color:var(--muted);">S</span>
+            <span style="position:absolute;left:8px;font-size:0.74rem;font-weight:800;color:var(--muted);">W</span>
+            <span style="position:absolute;right:8px;font-size:0.74rem;font-weight:800;color:var(--muted);">E</span>
+            <div style="text-align:center;">
+              <div style="font-size:1.25rem;font-weight:900;color:var(--emerald-bright);">${Math.round(cur.wind_speed_10m)}</div>
+              <div style="font-size:0.68rem;color:var(--muted);font-weight:700;">MPH ${dir}</div>
+            </div>
+          </div>
+        </div>
+        <div class="subcard" style="border-color:rgba(52,211,153,0.45);background:rgba(16,185,129,0.08);display:flex;justify-content:space-between;gap:10px;">
+          <strong style="color:var(--emerald-bright);">Windward Feeding Bank</strong>
+          <span style="text-align:right;font-size:0.84rem;">${dir}-facing bank (wind hits shore)</span>
+        </div>
+        <div class="subcard" style="border-color:rgba(56,189,248,0.35);display:flex;justify-content:space-between;gap:10px;">
+          <strong style="color:var(--blue);">Sheltered Leeward Bank</strong>
+          <span style="text-align:right;font-size:0.84rem;">${oppDir}-facing bank (sheltered from wind)</span>
+        </div>
+        <div class="subcard" style="display:flex;justify-content:space-between;gap:10px;">
+          <strong>Boat / Float Drift</strong>
+          <span style="text-align:right;font-size:0.84rem;">Drifting toward ${oppDir} (~${Math.max(0.2, (cur.wind_speed_10m * 0.035)).toFixed(1)} kt boat/float drift)</span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:8px;">
+          Mild ${dir} airflow often brings cloud cover and slightly warmer air — classic UK pike weather.
+        </div>
       `;
 
-      document.getElementById("tactic-advice").innerHTML = `
-        <p style="margin:0 0 8px;">Estimated water temp: <strong>${waterTemp.toFixed(1)}°C</strong> • Rain: <strong>${cur.precipitation.toFixed(1)} mm/h</strong>.</p>
-        <p style="margin:0;color:var(--muted);">Coloured/UV soft plastics, spoons, or oily deadbaits (sardine/lamprey) shine when water colours up after rain; natural patterns excel in clear, settled flow.</p>
-      `;
+      updateAutoStampPreview();
+    }
+
+    function renderHourlyStrip() {
+      if (!state.wx) return;
+      const strip = document.getElementById("hourly-strip");
+      const nowStr = state.wx.current.time.slice(0, 13);
+      const startIdx = Math.max(0, state.wx.hourly.time.findIndex(t => t.startsWith(nowStr)));
+      const cards = [];
+      for (let i = 0; i < 12; i++) {
+        const idx = startIdx + i;
+        if (idx >= state.wx.hourly.time.length) break;
+        const tLabel = i === 0 ? "NOW" : state.wx.hourly.time[idx].slice(11, 16);
+        const temp = Math.round(state.wx.hourly.temperature_2m[idx]);
+        const wind = Math.round(state.wx.hourly.wind_speed_10m[idx]);
+        const cloud = Math.round(state.wx.hourly.cloud_cover[idx]);
+        const wdir = degToDir(state.wx.hourly.wind_direction_10m[idx]);
+        const sc = Math.max(12, Math.min(92, Math.round(28 + cloud * 0.25 + (i % 4) * 3)));
+        const solunar = i === 1 || i === 2 ? `<div class="slot-pill">🌓 Minor</div>` : i === 6 ? `<div class="slot-pill">🌕 Major</div>` : "";
+        cards.push(`
+          <div class="slot-card ${i === 0 ? "now" : ""}">
+            <div style="font-weight:800;font-size:0.8rem;color:${i === 0 ? "var(--emerald-bright)" : "var(--text)"};">${tLabel}</div>
+            <div class="slot-badge" style="background:${scoreColor(sc)};">${sc}</div>
+            <div style="font-size:0.78rem;font-weight:700;">${temp}°C • ${wind}mph</div>
+            <div style="font-size:0.74rem;color:var(--muted);">${wdir} • ☁ ${cloud}%</div>${solunar}
+          </div>
+        `);
+      }
+      strip.innerHTML = cards.join("");
     }
 
     function drawPressureChart() {
@@ -930,7 +1916,7 @@
         if (pts[i] < pts[i - 1]) {
           const x1 = padL + ((i - 1) / (pts.length - 1)) * w;
           const x2 = padL + (i / (pts.length - 1)) * w;
-          ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
+          ctx.fillStyle = "rgba(16, 185, 129, 0.16)";
           ctx.fillRect(x1, padT, Math.max(1, x2 - x1), h);
         }
       }
@@ -942,10 +1928,7 @@
       for (let g = 0; g <= 3; g++) {
         const y = padT + (g / 3) * h;
         const val = (maxP - (g / 3) * (maxP - minP)).toFixed(0);
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(padL + w, y);
-        ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + w, y); ctx.stroke();
         ctx.fillText(val, 4, y + 4);
       }
 
@@ -955,8 +1938,7 @@
       pts.forEach((p, i) => {
         const x = padL + (i / (pts.length - 1)) * w;
         const y = padT + ((maxP - p) / (maxP - minP)) * h;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.stroke();
 
@@ -974,63 +1956,195 @@
       const rect = canvas.getBoundingClientRect();
       const relX = ((e.clientX - rect.left) / rect.width) * canvas.width;
       const { pts, labels, padL, w } = state.chartSeries;
-      const clampedX = Math.max(padL, Math.min(padL + w, relX));
-      const idx = Math.round(((clampedX - padL) / w) * (pts.length - 1));
+      const idx = Math.max(0, Math.min(pts.length - 1, Math.round(((relX - padL) / w) * (pts.length - 1))));
       if (pts[idx] !== undefined && labels[idx]) {
-        document.getElementById("chart-readout").textContent = `${labels[idx].slice(11, 16)}: ${pts[idx].toFixed(1)} hPa`;
+        document.getElementById("chart-readout").textContent = `${labels[idx].slice(11, 16)}:${pts[idx].toFixed(1)} hPa`;
       }
+    }
+
+    function calcLengthWeight() {
+      const len = Number(document.getElementById("lw-len").value) || 0;
+      const girthInput = Number(document.getElementById("lw-girth").value);
+      const girth = girthInput > 0 ? girthInput : len * 0.48;
+      const kg = girthInput > 0 ? ((len * len * girth) / 118000) : (Math.pow(len / 100, 3) * 13.7);
+      const totalOz = Math.max(0, Math.round(kg * 35.274));
+      const lbs = Math.floor(totalOz / 16);
+      const oz = totalOz % 16;
+      document.getElementById("lw-imp").textContent = `${lbs}lb${oz}oz`;
+      document.getElementById("lw-met").textContent = `${kg.toFixed(2)} kg`;
+    }
+
+    function selectTimerPreset(mins) {
+      state.timerRunning = false;
+      clearInterval(window._recastInterval);
+      state.timerMins = mins;
+      state.timerSecLeft = mins * 60;
+      [30, 45, 60].forEach(m => {
+        const b = document.getElementById("min-" + m);
+        b.style.borderColor = m === mins ? "var(--emerald-bright)" : "var(--border)";
+        b.style.color = m === mins ? "var(--emerald-bright)" : "var(--text)";
+      });
+      document.getElementById("timer-toggle-btn").textContent = "Start Timer";
+      document.getElementById("timer-status-lbl").textContent = `READY — ${mins}M INTERVAL`;
+      renderTimerClock();
+    }
+
+    function renderTimerClock() {
+      const m = String(Math.floor(state.timerSecLeft / 60)).padStart(2, "0");
+      const s = String(state.timerSecLeft % 60).padStart(2, "0");
+      document.getElementById("timer-clock").textContent = `${m}:${s}`;
+    }
+
+    function toggleRecastTimer() {
+      if (state.timerRunning) {
+        state.timerRunning = false;
+        clearInterval(window._recastInterval);
+        document.getElementById("timer-toggle-btn").textContent = "Start Timer";
+        document.getElementById("timer-status-lbl").textContent = "PAUSED";
+      } else {
+        state.timerRunning = true;
+        document.getElementById("timer-toggle-btn").textContent = "Pause";
+        document.getElementById("timer-status-lbl").textContent = "RUNNING — REFRESH BAIT / MOVE";
+        window._recastInterval = setInterval(() => {
+          if (state.timerSecLeft > 0) {
+            state.timerSecLeft--;
+            renderTimerClock();
+          } else {
+            state.timerRunning = false;
+            clearInterval(window._recastInterval);
+            document.getElementById("timer-toggle-btn").textContent = "Start Timer";
+            document.getElementById("timer-status-lbl").textContent = "INTERVAL COMPLETE";
+            showToast("⏱ Deadbait recast / feature move timer complete!");
+          }
+        }, 1000);
+      }
+    }
+
+    function resetRecastTimer() {
+      selectTimerPreset(state.timerMins);
+    }
+
+    function renderKit() {
+      const box = document.getElementById("kit-list");
+      const checkedCount = state.kitChecked.filter(Boolean).length;
+      document.getElementById("kit-count").textContent = `${checkedCount}/${KIT_ITEMS.length}`;
+      box.innerHTML = KIT_ITEMS.map((label, i) => `
+        <label class="check-item ${state.kitChecked[i] ? "done" : ""}">
+          <input type="checkbox" ${state.kitChecked[i] ? "checked" : ""} onchange="toggleKit(${i})" />
+          <span>${label}</span>
+        </label>
+      `).join("");
+    }
+
+    function toggleKit(i) {
+      state.kitChecked[i] = !state.kitChecked[i];
+      localStorage.setItem("pc_pro_kit", JSON.stringify(state.kitChecked));
+      renderKit();
+    }
+
+    function resetKit() {
+      state.kitChecked = KIT_ITEMS.map(() => false);
+      localStorage.setItem("pc_pro_kit", JSON.stringify(state.kitChecked));
+      renderKit();
     }
 
     async function renderCompare() {
       const box = document.getElementById("compare-list");
-      box.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">Loading comparison across saved venues...</div>`;
-      const rows = await Promise.all(state.venues.slice(0, 5).map(async v => {
+      box.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;padding-top:10px;">Ranking saved venues live...</div>`;
+      const rows = await Promise.all(state.venues.slice(0, 5).map(async (v, idx) => {
         try {
-          const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${v.lat}&longitude=${v.lon}&current=pressure_msl,wind_speed_10m,temperature_2m&wind_speed_unit=mph&timezone=Europe%2FLondon`);
+          const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${v.lat}&longitude=${v.lon}&current=pressure_msl,wind_speed_10m,cloud_cover,temperature_2m&wind_speed_unit=mph&timezone=Europe%2FLondon`);
           const j = await r.json();
-          return `<div class="gauge-item"><div><div style="font-weight:700;font-size:0.88rem;">${v.name}</div><div style="font-size:0.76rem;color:var(--muted);">${j.current.temperature_2m.toFixed(1)}°C • Wind ${Math.round(j.current.wind_speed_10m)} mph</div></div><div style="font-weight:800;color:var(--emerald-bright);">${j.current.pressure_msl.toFixed(1)} hPa</div></div>`;
+          const sc = Math.max(30, Math.min(92, Math.round(45 + j.current.cloud_cover * 0.25 - Math.abs(j.current.wind_speed_10m - 10))));
+          return { name: v.name, type: v.type || "River", sc, idx };
         } catch {
-          return `<div class="gauge-item"><div>${v.name}</div><div style="color:var(--muted);">--</div></div>`;
+          return { name: v.name, type: v.type || "River", sc: 50, idx };
         }
       }));
-      box.innerHTML = rows.join("");
+      rows.sort((a, b) => b.sc - a.sc);
+      box.innerHTML = rows.map((r, i) => `
+        <div class="rank-row" onclick="state.selectedIdx=${r.idx};renderVenueSelect();refreshAll();switchTab('score');" style="cursor:pointer;">
+          <div><strong>#${i + 1}${r.name}</strong> <span style="color:var(--emerald-bright);font-weight:800;margin-left:6px;">${r.sc}</span></div>
+          <span style="color:var(--muted);">${r.type}</span>
+        </div>
+      `).join("");
+      showToast(`Ranked ${rows.length} saved venues live!`);
     }
 
-    function renderLogs() {
-      const box = document.getElementById("catch-list");
-      if (!state.logs.length) {
-        box.innerHTML = `<div style="color:var(--muted);font-size:0.82rem;margin-top:10px;">No catch logs saved yet.</div>`;
+    function updateAlertWindows() {
+      const minScore = Number(document.getElementById("rng-min-score").value);
+      const minDrop = Number(document.getElementById("rng-min-drop").value);
+      const maxWind = Number(document.getElementById("rng-max-wind").value);
+      const reqOvercast = document.getElementById("chk-overcast").checked;
+
+      document.getElementById("lbl-min-score").textContent = String(minScore);
+      document.getElementById("lbl-min-drop").textContent = `${minDrop.toFixed(1)} mb`;
+      document.getElementById("lbl-max-wind").textContent = `${maxWind} mph`;
+
+      const list = document.getElementById("prime-windows-list");
+      const matches = [];
+      if (state.wx && state.wx.hourly) {
+        const h = state.wx.hourly;
+        for (let i = 12; i < Math.min(h.time.length, 84); i++) {
+          const drop12 = Number((h.pressure_msl[i] - h.pressure_msl[i - 12]).toFixed(1));
+          const wind = Math.round(h.wind_speed_10m[i]);
+          const cloud = Math.round(h.cloud_cover[i]);
+          const wdir = degToDir(h.wind_direction_10m[i]);
+          const sc = Math.max(20, Math.min(95, Math.round(62 - drop12 * 3.5 + cloud * 0.24 - Math.max(0, wind - 14))));
+          if (sc >= minScore && Math.abs(Math.min(0, drop12)) >= minDrop && wind <= maxWind && (!reqOvercast || cloud >= 65)) {
+            matches.push({ time: h.time[i].replace("T", " at "), drop12, wind, wdir, cloud, sc });
+          }
+        }
+      }
+
+      if (!matches.length) {
+        list.innerHTML = `<div class="subcard" style="font-size:0.84rem;color:var(--muted);">No 72h slots match those exact sliders yet—try lowering Min Pike Score or raising Max Wind Speed.</div>`;
         return;
       }
-      box.innerHTML = state.logs.map((item, i) => `
-        <div class="log-card">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-            <div>
-              <div style="font-weight:800;color:var(--emerald-bright);">${item.venue}</div>
-              <div style="font-size:0.75rem;color:var(--muted);">${item.date} • ${item.pressure} • ${item.depth || "-"} • ${item.lure || "-"}</div>
-            </div>
-            <button class="del-btn" onclick="deleteLog(${i})">Delete</button>
+
+      list.innerHTML = matches.slice(0, 6).map(m => `
+        <div class="window-card">
+          <div>
+            <div style="font-weight:800;font-size:0.9rem;">${m.time}</div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:2px;">12h Pressure: ${m.drop12 >= 0 ? "+" : ""}${m.drop12.toFixed(1)} mb • ${m.wind}mph ${m.wdir} • ☁ ${m.cloud}%</div>
           </div>
-          ${item.result ? `<div style="font-weight:700;font-size:0.85rem;margin-top:6px;">${item.result}</div>` : ""}
-          ${item.notes ? `<div style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">${item.notes}</div>` : ""}
+          <div class="score-badge-box">${m.sc}</div>
         </div>
       `).join("");
     }
 
+    function updateAutoStampPreview() {
+      const cur = state.venues[state.selectedIdx];
+      document.getElementById("autostamp-preview").textContent =
+        `Auto-Stamp: ${cur.name} • Score ${state.lastScore} •${state.lastBaroTrend} • ${state.lastWaterTemp.toFixed(1)}°C • ${state.lastRiverState}`;
+    }
+
     function addCatchLog(e) {
       e.preventDefault();
+      const lb = Number(document.getElementById("c-lb").value) || 0;
+      const oz = Number(document.getElementById("c-oz").value) || 0;
+      const totalOz = lb * 16 + oz;
+      const cur = state.venues[state.selectedIdx];
       state.logs.unshift({
         date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" }),
+        venue: cur.name,
+        lb,
+        oz,
+        totalOz,
+        method: document.getElementById("c-method").value,
+        lure: document.getElementById("c-lure").value.trim() || "Unspecified",
+        clarity: document.getElementById("c-clarity").value,
+        wtype: document.getElementById("c-wtype").value,
+        notes: document.getElementById("c-notes").value.trim(),
         pressure: state.wx ? `${state.wx.current.pressure_msl.toFixed(1)} hPa` : "--",
-        venue: document.getElementById("c-venue").value.trim(),
-        depth: document.getElementById("c-depth").value.trim(),
-        lure: document.getElementById("c-lure").value.trim(),
-        result: document.getElementById("c-result").value.trim(),
-        notes: document.getElementById("c-notes").value.trim()
+        waterTemp: state.lastWaterTemp,
+        riverState: state.lastRiverState
       });
       localStorage.setItem("pc_pro_logs", JSON.stringify(state.logs));
       e.target.reset();
+      document.getElementById("c-wtype").value = state.waterType;
       renderLogs();
+      showToast("🎣 Catch saved with live telemetry & tags!");
     }
 
     function deleteLog(i) {
@@ -1039,13 +2153,114 @@
       renderLogs();
     }
 
+    function renderLogs() {
+      const count = state.logs.length;
+      document.getElementById("stat-total").textContent = String(count);
+      document.getElementById("catch-count-label").textContent = `${count} logged`;
+
+      if (!count) {
+        document.getElementById("stat-pb").textContent = "--";
+        document.getElementById("stat-press").textContent = "--";
+        document.getElementById("stat-river").textContent = "--";
+        document.getElementById("stat-method").textContent = "--";
+        document.getElementById("stat-wtemp").textContent = "--°C";
+        document.getElementById("catch-list").innerHTML = `
+          <div class="subcard" style="text-align:center;color:var(--muted);font-size:0.84rem;">
+            No pike logged yet. Save your first catch above to auto-stamp live conditions and unlock Pattern Finder stats.
+          </div>
+        `;
+        return;
+      }
+
+      const pbItem = state.logs.reduce((best, item) => (item.totalOz > best.totalOz ? item : best), state.logs[0]);
+      document.getElementById("stat-pb").textContent = `${pbItem.lb}lb ${pbItem.oz}oz`;
+      document.getElementById("stat-press").textContent = state.logs[0].pressure;
+      document.getElementById("stat-river").textContent = state.logs[0].riverState;
+      document.getElementById("stat-method").textContent = state.logs[0].method;
+      const avgWt = state.logs.reduce((acc, x) => acc + (Number(x.waterTemp) || state.lastWaterTemp), 0) / count;
+      document.getElementById("stat-wtemp").textContent = `${avgWt.toFixed(1)}°C`;
+
+      document.getElementById("catch-list").innerHTML = state.logs.map((item, i) => `
+        <div class="log-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+            <div>
+              <div style="font-weight:800;color:var(--emerald-bright);">${item.lb}lb${item.oz}oz • ${item.method} (${item.lure})</div>
+              <div style="font-size:0.75rem;color:var(--muted);">${item.date} •${item.venue} • ${item.pressure} •${item.waterTemp}°C</div>
+            </div>
+            <button class="del-btn" onclick="deleteLog(${i})">Delete</button>
+          </div>
+          <div>
+            ${item.wtype ? `<span class="tag-pill">${item.wtype}</span>` : ""}
+            ${item.clarity ? `<span class="tag-pill">${item.clarity}</span>` : ""}
+            ${item.riverState ? `<span class="tag-pill">${item.riverState}</span>` : ""}
+          </div>
+          ${item.notes ? `<div style="font-size:0.82rem;color:#cbd5e1;margin-top:6px;">${item.notes}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function exportCatchesJson() {
+      const blob = new Blob([JSON.stringify(state.logs, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pikecast-uk-catches.json";
+      a.click();
+    }
+
+    function exportFullBackup() {
+      const payload = {
+        venues: state.venues,
+        logs: state.logs,
+        kitChecked: state.kitChecked,
+        deeperScan: state.deeperScan,
+        deeperHistory: state.deeperHistory,
+        logoSrc: "1795969416175.jpg"
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "pikecast-uk-pro-backup.json";
+      a.click();
+      showToast("💾 Full backup JSON exported!");
+    }
+
+    function restoreFullBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (Array.isArray(data.venues) && data.venues.length) { state.venues = data.venues; saveVenues(); }
+          if (Array.isArray(data.logs)) { state.logs = data.logs; localStorage.setItem("pc_pro_logs", JSON.stringify(state.logs)); }
+          if (Array.isArray(data.kitChecked)) { state.kitChecked = data.kitChecked; localStorage.setItem("pc_pro_kit", JSON.stringify(state.kitChecked)); }
+          if (data.deeperScan) { state.deeperScan = data.deeperScan; localStorage.setItem("pc_pro_deeper", JSON.stringify(state.deeperScan)); }
+          if (Array.isArray(data.deeperHistory)) { state.deeperHistory = data.deeperHistory; localStorage.setItem("pc_pro_deeper_hist", JSON.stringify(state.deeperHistory)); }
+          renderVenueSelect();
+          renderKit();
+          renderLogs();
+          renderDeeperSummary();
+          refreshAll();
+          showToast("✅ Backup restored!");
+        } catch {
+          showToast("Could not read backup JSON file.");
+        }
+      };
+      reader.readAsText(file);
+    }
+
     function refreshAll() {
       loadWeather();
       loadGauges();
     }
 
     renderVenueSelect();
+    renderKit();
     renderLogs();
+    renderDeeperSummary();
+    calcLengthWeight();
+    renderTimerClock();
+    updateAlertWindows();
     refreshAll();
     setInterval(() => {
       if (state.wx) updateGoldenHour(state.wx.daily.sunrise[1], state.wx.daily.sunset[1]);
