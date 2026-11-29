@@ -3,32 +3,474 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PikeCast UK</title>
+  <title>PikeCast UK — Conditions & Session Log</title>
   <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #111827;
-      color: #f9fafb;
-      margin: 0;
-      padding: 24px;
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-alt: #1f2937;
+      --border: #374151;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --accent: #34d399;
+      --accent-dark: #059669;
+      --warn: #fbbf24;
+      --bad: #f87171;
     }
-    .card {
-      max-width: 640px;
+    * { box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 16px;
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 680px;
       margin: 0 auto;
-      background: #1f2937;
-      padding: 24px;
-      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
     }
     h1 {
-      margin-top: 0;
-      color: #34d399;
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--accent);
+      letter-spacing: 0.3px;
+    }
+    .sub {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .btn {
+      background: var(--accent);
+      color: #06281e;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn:active { opacity: 0.85; }
+    .btn-secondary {
+      background: var(--card-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-danger {
+      background: transparent;
+      color: var(--bad);
+      border: 1px solid #7f1d1d;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .venue-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    select, input, textarea {
+      width: 100%;
+      background: var(--card-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 76px; resize: vertical; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .stat {
+      background: var(--card-alt);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-top: 3px;
+    }
+    .stat-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+    .good { background: rgba(52, 211, 153, 0.16); color: var(--accent); }
+    .fair { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
+    .poor { background: rgba(248, 113, 113, 0.16); color: var(--bad); }
+    .river-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: var(--card-alt);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .river-row:last-child { margin-bottom: 0; }
+    .river-name { font-weight: 600; font-size: 0.92rem; }
+    .river-sub { font-size: 0.78rem; color: var(--muted); }
+    .river-level { font-weight: 700; font-size: 1.05rem; color: var(--accent); text-align: right; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .full { grid-column: 1 / -1; }
+    label {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .log-item {
+      background: var(--card-alt);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 10px;
+    }
+    .log-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .log-title { font-weight: 700; font-size: 0.95rem; color: var(--accent); }
+    .log-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    .log-notes { font-size: 0.88rem; margin-top: 6px; white-space: pre-wrap; }
+    .attribution {
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--muted);
+      padding-bottom: 12px;
     }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>PikeCast UK</h1>
-    <p>UK pike angling, barometric pressure, weather, and river level tracking.</p>
+  <div class="container">
+    <header>
+      <div class="title-row">
+        <div>
+          <h1>PikeCast UK</h1>
+          <p class="sub">Live Barometric Pressure, Weather, River Levels &amp; Sonar Log</p>
+        </div>
+        <button class="btn" onclick="refreshAll()">Refresh</button>
+      </div>
+    </header>
+
+    <!-- WEATHER & BAROMETRIC PRESSURE -->
+    <section class="card">
+      <h2>
+        <span>Weather &amp; Barometric Pressure</span>
+        <span id="wx-time" style="font-size:0.75rem;color:var(--muted);font-weight:400;">Loading...</span>
+      </h2>
+      <div class="venue-bar">
+        <select id="venue-select" onchange="loadWeather()">
+          <option value="52.779,-1.653">River Trent — Drakelow / Walton</option>
+          <option value="52.633,-1.658">River Anker — Amington / Tamworth</option>
+          <option value="52.688,-1.703">River Tame — Elford</option>
+          <option value="52.712,-1.678">River Mease — Croxall</option>
+          <option value="52.636,-1.682">Coventry Canal — Tamworth</option>
+          <option value="52.323,-0.887">Pitsford Reservoir — Northants</option>
+        </select>
+      </div>
+
+      <div class="grid-2">
+        <div class="stat">
+          <div class="stat-label">Pressure (MSL)</div>
+          <div class="stat-val" id="pressure-val">-- hPa</div>
+          <div class="stat-note" id="pressure-trend">Checking 3h trend...</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Air Temp &amp; Cloud</div>
+          <div class="stat-val" id="temp-val">-- °C</div>
+          <div class="stat-note" id="cloud-val">--% cloud cover</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Wind &amp; Gusts</div>
+          <div class="stat-val" id="wind-val">-- mph</div>
+          <div class="stat-note" id="wind-dir">Direction: --</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Rain (Last / Next hr)</div>
+          <div class="stat-val" id="rain-val">-- mm</div>
+          <div class="stat-note" id="humidity-val">Humidity: --%</div>
+        </div>
+      </div>
+
+      <div id="pike-rating" class="badge fair">Calculating pike feeding window...</div>
+    </section>
+
+    <!-- ENVIRONMENT AGENCY RIVER LEVELS -->
+    <section class="card">
+      <h2>
+        <span>Local River Levels (EA)</span>
+        <span id="river-status" style="font-size:0.75rem;color:var(--muted);font-weight:400;">Live gauges</span>
+      </h2>
+      <div id="river-list">
+        <div class="river-row"><span class="river-sub">Fetching Environment Agency telemetry...</span></div>
+      </div>
+    </section>
+
+    <!-- DEEPER PRO+ 2 & SESSION LOG -->
+    <section class="card">
+      <h2>
+        <span>Deeper PRO+ 2 &amp; Session Log</span>
+        <span id="log-count" style="font-size:0.78rem;color:var(--muted);font-weight:400;">0 saved</span>
+      </h2>
+      <form onsubmit="saveLog(event)">
+        <div class="form-grid">
+          <div>
+            <label for="log-water">Water / Stretch</label>
+            <input id="log-water" type="text" placeholder="e.g. Trent - Walton weir pool" required />
+          </div>
+          <div>
+            <label for="log-depth">Depth &amp; Water Temp (Deeper)</label>
+            <input id="log-depth" type="text" placeholder="e.g. 9.5ft / 7.2°C" />
+          </div>
+          <div>
+            <label for="log-method">Lure / Deadbait Setup</label>
+            <input id="log-method" type="text" placeholder="e.g. X-Rap Otus / Lamprey" />
+          </div>
+          <div>
+            <label for="log-catch">Result / Weight</label>
+            <input id="log-catch" type="text" placeholder="e.g. 14lb 6oz pike / Blank" />
+          </div>
+          <div class="full">
+            <label for="log-notes">Sonar &amp; Bank Notes</label>
+            <textarea id="log-notes" placeholder="Baitfish shoals on drop-off, colour, flow pace, pressure notes..."></textarea>
+          </div>
+        </div>
+        <button class="btn" type="submit" style="width:100%;">Save Session Entry</button>
+      </form>
+
+      <div id="log-entries"></div>
+    </section>
+
+    <div class="attribution">
+      Weather via Open-Meteo &bull; Uses Environment Agency flood and river level data from the real-time data API (Beta)
+    </div>
   </div>
+
+  <script>
+    function degToCompass(deg) {
+      const dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+      return dirs[Math.round(deg / 22.5) % 16];
+    }
+
+    async function loadWeather() {
+      const coords = document.getElementById("venue-select").value.split(",");
+      const lat = coords[0];
+      const lon = coords[1];
+      document.getElementById("wx-time").textContent = "Updating...";
+
+      try {
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=pressure_msl,precipitation&wind_speed_unit=mph&past_days=1&forecast_days=1&timezone=Europe%2FLondon`;
+        const res = await fetch(url);
+        const data = await res.json();
+        const cur = data.current;
+
+        const pressure = cur.pressure_msl;
+        document.getElementById("pressure-val").textContent = `${pressure.toFixed(1)} hPa`;
+        document.getElementById("temp-val").textContent = `${cur.temperature_2m.toFixed(1)} °C`;
+        document.getElementById("cloud-val").textContent = `${cur.cloud_cover}% cloud cover`;
+        document.getElementById("wind-val").textContent = `${Math.round(cur.wind_speed_10m)} mph (gusts ${Math.round(cur.wind_gusts_10m)})`;
+        document.getElementById("wind-dir").textContent = `Wind from ${degToCompass(cur.wind_direction_10m)} (${cur.wind_direction_10m}°)`;
+        document.getElementById("rain-val").textContent = `${cur.precipitation.toFixed(1)} mm`;
+        document.getElementById("humidity-val").textContent = `Humidity: ${cur.relative_humidity_2m}%`;
+
+        // Calculate 3-hour pressure trend
+        const times = data.hourly.time;
+        const pArr = data.hourly.pressure_msl;
+        const curHour = cur.time.slice(0, 13) + ":00";
+        const idx = times.indexOf(curHour);
+        let diff = 0;
+        let trendText = "Steady pressure";
+
+        if (idx >= 3) {
+          diff = pressure - pArr[idx - 3];
+          if (diff <= -1.5) trendText = `Dropping fast (${diff.toFixed(1)} hPa / 3h)`;
+          else if (diff < -0.4) trendText = `Slowly falling (${diff.toFixed(1)} hPa / 3h)`;
+          else if (diff >= 1.5) trendText = `Rising sharply (+${diff.toFixed(1)} hPa / 3h)`;
+          else if (diff > 0.4) trendText = `Slowly rising (+${diff.toFixed(1)} hPa / 3h)`;
+          else trendText = `Steady (${diff >= 0 ? "+" : ""}${diff.toFixed(1)} hPa / 3h)`;
+        }
+        document.getElementById("pressure-trend").textContent = trendText;
+
+        // Pike activity indicator
+        const badge = document.getElementById("pike-rating");
+        if (diff <= -0.8 && cur.cloud_cover >= 50) {
+          badge.className = "badge good";
+          badge.textContent = "Prime Window: Falling pressure + overcast cover";
+        } else if (diff >= 1.8) {
+          badge.className = "badge poor";
+          badge.textContent = "Tougher Window: Rapidly rising high pressure — slow down presentation";
+        } else if (cur.cloud_cover >= 60 || cur.wind_speed_10m >= 8) {
+          badge.className = "badge good";
+          badge.textContent = "Good Conditions: Ripple & diffused light favour lure/deadbait";
+        } else {
+          badge.className = "badge fair";
+          badge.textContent = "Steady Conditions: Focus on deeper drop-offs, slacks & structure";
+        }
+
+        const now = new Date();
+        document.getElementById("wx-time").textContent = `Updated ${now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+      } catch (err) {
+        document.getElementById("wx-time").textContent = "Weather offline";
+      }
+    }
+
+    async function loadRivers() {
+      const list = document.getElementById("river-list");
+      try {
+        // Pulls live Environment Agency river level stations within 18km of Drakelow/Tamworth
+        const url = "https://environment.data.gov.uk/flood-monitoring/id/stations?lat=52.72&long=-1.67&dist=18&parameter=level&_limit=12";
+        const res = await fetch(url);
+        const data = await res.json();
+        const items = (data.items || []).filter(s => s.measures && s.measures.latestReading);
+
+        if (!items.length) {
+          list.innerHTML = `<div class="river-row"><span class="river-sub">No live gauge readings returned right now.</span></div>`;
+          return;
+        }
+
+        list.innerHTML = items.slice(0, 8).map(st => {
+          const m = Array.isArray(st.measures) ? st.measures[0] : st.measures;
+          const val = m.latestReading ? Number(m.latestReading.value).toFixed(2) : "--";
+          const unit = m.unitName || "m";
+          const dt = m.latestReading && m.latestReading.dateTime
+            ? new Date(m.latestReading.dateTime).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
+            : "";
+          return `
+            <div class="river-row">
+              <div>
+                <div class="river-name">${st.label}</div>
+                <div class="river-sub">${st.riverName || "Midlands Catchment"} ${dt ? "• " + dt : ""}</div>
+              </div>
+              <div class="river-level">${val} ${unit}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        list.innerHTML = `<div class="river-row"><span class="river-sub">Could not reach Environment Agency API.</span></div>`;
+      }
+    }
+
+    function getLogs() {
+      try {
+        return JSON.parse(localStorage.getItem("pikecast_logs") || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function renderLogs() {
+      const logs = getLogs();
+      document.getElementById("log-count").textContent = `${logs.length} saved`;
+      const container = document.getElementById("log-entries");
+
+      if (!logs.length) {
+        container.innerHTML = `<p class="sub" style="margin-top:12px;">No sessions logged yet. Add your Deeper sonar depth, temp, and catch notes above.</p>`;
+        return;
+      }
+
+      container.innerHTML = logs.map((item, idx) => `
+        <div class="log-item">
+          <div class="log-top">
+            <div>
+              <div class="log-title">${item.water}</div>
+              <div class="log-meta">${item.date} &bull; ${item.pressure} &bull; ${item.depth || "No depth"} &bull; ${item.method || "No lure/bait"}</div>
+            </div>
+            <button class="btn btn-danger" onclick="deleteLog(${idx})">Delete</button>
+          </div>
+          ${item.catchRes ? `<div style="margin-top:6px;font-weight:700;font-size:0.86rem;">Result: ${item.catchRes}</div>` : ""}
+          ${item.notes ? `<div class="log-notes">${item.notes}</div>` : ""}
+        </div>
+      `).join("");
+    }
+
+    function saveLog(e) {
+      e.preventDefault();
+      const logs = getLogs();
+      const entry = {
+        date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
+        pressure: document.getElementById("pressure-val").textContent,
+        water: document.getElementById("log-water").value.trim(),
+        depth: document.getElementById("log-depth").value.trim(),
+        method: document.getElementById("log-method").value.trim(),
+        catchRes: document.getElementById("log-catch").value.trim(),
+        notes: document.getElementById("log-notes").value.trim()
+      };
+      logs.unshift(entry);
+      localStorage.setItem("pikecast_logs", JSON.stringify(logs));
+      e.target.reset();
+      renderLogs();
+    }
+
+    function deleteLog(index) {
+      const logs = getLogs();
+      logs.splice(index, 1);
+      localStorage.setItem("pikecast_logs", JSON.stringify(logs));
+      renderLogs();
+    }
+
+    function refreshAll() {
+      loadWeather();
+      loadRivers();
+    }
+
+    refreshAll();
+    renderLogs();
+  </script>
 </body>
 </html>
