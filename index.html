@@ -177,6 +177,24 @@
       font-weight: 600;
       margin-top: 4px;
     }
+    .discovery-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-top: 10px;
+      display: none;
+    }
+    .disc-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+    }
+    .disc-item:last-child { border-bottom: none; }
     .sync-banner {
       background: rgba(16, 185, 129, 0.12);
       border: 1px solid rgba(52, 211, 153, 0.3);
@@ -721,7 +739,28 @@
           <button class="seg-btn" id="type-Canal" onclick="setWaterType('Canal')">Canal</button>
         </div>
       </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+        <button class="btn-dark" style="font-size:0.78rem;padding:7px 10px;border-color:rgba(52,211,153,0.4);color:var(--emerald-bright);" onclick="discoverLocalWaters()">🗺 Find Local Waters &amp; Fisheries (12km)</button>
+        <button class="btn-dark" style="font-size:0.78rem;padding:7px 10px;" onclick="toggleVenueNotes()">📝 Venue Notes &amp; Rules</button>
+      </div>
       <div class="venue-pin" id="active-venue-label">📍 River Trent (Burton upon Trent)</div>
+
+      <div class="discovery-box" id="discovery-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+          <span class="micro-label">NEARBY UK RIVERS, LAKES &amp; FISHERIES</span>
+          <button class="btn-dark" style="padding:3px 8px;font-size:0.74rem;" onclick="document.getElementById('discovery-box').style.display='none'">Close</button>
+        </div>
+        <div id="discovery-list"></div>
+      </div>
+
+      <div class="discovery-box" id="venue-notes-box">
+        <div class="micro-label" style="margin-bottom:6px;">SAVED VENUE INTEL (CLUB / TICKET / PARKING / SWIMS)</div>
+        <textarea id="venue-notes-input" rows="3" placeholder="e.g. Burton Mutual stretch • Park by bridge • Best pike drop-off 25m out on inside bend..."></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+          <button class="btn-dark" style="padding:6px 10px;font-size:0.78rem;" onclick="document.getElementById('venue-notes-box').style.display='none'">Close</button>
+          <button class="btn-green" style="padding:6px 12px;font-size:0.78rem;" onclick="saveVenueNotes()">Save Notes</button>
+        </div>
+      </div>
     </div>
 
     <!-- SYNC BANNER -->
@@ -837,7 +876,7 @@
       </div>
 
       <div class="footer-note">
-        Weather &amp; Geocoding: Open-Meteo API • River Levels &amp; Water Quality Sondes: This uses Environment Agency flood and river level data from the real-time data API (Beta) &amp; Hydrology API, licensed under the Open Government Licence v3.0.<br />
+        Weather &amp; Geocoding: Open-Meteo API • Waterway Discovery: OpenStreetMap Overpass API • River Levels &amp; Water Quality Sondes: Environment Agency Flood &amp; Hydrology APIs (Open Government Licence v3.0).<br />
         Always verify bankside safety, flood warnings, local club rules, and pike welfare guidelines before fishing.
       </div>
     </div>
@@ -849,7 +888,11 @@
           <div class="section-title" style="margin:0;">Local UK EA River Level</div>
           <span class="type-chip" id="ea-status-chip" style="background:rgba(239,68,68,0.16);color:#fca5a5;border-color:rgba(248,113,113,0.4);">Monitoring</span>
         </div>
-        <div class="section-sub" style="margin-top:4px;">Environment Agency Flood Monitoring stations within 15km</div>
+        <div class="section-sub" style="margin-top:4px;">Environment Agency Flood Monitoring stations within 35km (or search by river name)</div>
+        <div class="row-flex" style="margin-bottom:8px;">
+          <input id="ea-river-search" type="text" placeholder="Filter EA stations by river (e.g. River Trent)" onkeydown="if(event.key==='Enter')searchEaByRiver()" />
+          <button class="btn-dark" onclick="searchEaByRiver()">Find River</button>
+        </div>
         <select id="ea-station-select" onchange="selectEaStation()" style="margin-bottom:10px;"></select>
         <div class="triple-grid" style="grid-template-columns:1fr 1fr;margin-top:0;margin-bottom:10px;">
           <div class="stat-cell">
@@ -871,7 +914,7 @@
           <div class="section-title" style="margin:0;">Upstream Early Warning Gauge</div>
           <span class="type-chip" id="up-status-chip">Unpinned</span>
         </div>
-        <div class="section-sub" style="margin-top:4px;">Pin a gauge within 35km to spot incoming water pulses</div>
+        <div class="section-sub" style="margin-top:4px;">Pin an upstream gauge within 35km to spot incoming water pulses</div>
         <select id="upstream-select" onchange="updateUpstreamCard()">
           <option value="">-- Select an upstream gauge (35km) --</option>
         </select>
@@ -916,7 +959,7 @@
       </div>
 
       <div class="footer-note">
-        Weather &amp; Geocoding: Open-Meteo API • River Levels &amp; Water Quality Sondes: This uses Environment Agency flood and river level data from the real-time data API (Beta) &amp; Hydrology API, licensed under the Open Government Licence v3.0.<br />
+        Weather &amp; Geocoding: Open-Meteo API • Waterway Discovery: OpenStreetMap Overpass API • River Levels &amp; Water Quality Sondes: Environment Agency Flood &amp; Hydrology APIs (Open Government Licence v3.0).<br />
         Always verify bankside safety, flood warnings, local club rules, and pike welfare guidelines before fishing.
       </div>
     </div>
@@ -1017,7 +1060,7 @@
       </div>
 
       <div class="footer-note">
-        Weather &amp; Geocoding: Open-Meteo API • River Levels &amp; Water Quality Sondes: This uses Environment Agency flood and river level data from the real-time data API (Beta) &amp; Hydrology API, licensed under the Open Government Licence v3.0.<br />
+        Weather &amp; Geocoding: Open-Meteo API • Waterway Discovery: OpenStreetMap Overpass API • River Levels &amp; Water Quality Sondes: Environment Agency Flood &amp; Hydrology APIs (Open Government Licence v3.0).<br />
         Always verify bankside safety, flood warnings, local club rules, and pike welfare guidelines before fishing.
       </div>
     </div>
@@ -1026,8 +1069,8 @@
     <div class="tab-page" id="tab-compare">
       <div class="panel">
         <div class="section-title">Multi-Venue Comparison Dashboard</div>
-        <div class="section-sub">Rank all your saved UK waters side by side using live weather &amp; EA river status</div>
-        <button class="btn-green" onclick="renderCompare()">⚡ Compare All Saved Venues</button>
+        <div class="section-sub">Rank your saved UK waters side by side using live weather &amp; EA river status</div>
+        <button class="btn-green" onclick="renderCompare()">⚡ Compare Saved Venues</button>
         <div style="display:flex;justify-content:space-between;margin-top:14px;padding-bottom:6px;border-bottom:1px solid var(--border);">
           <span class="micro-label">VENUE</span>
           <span class="micro-label">TYPE</span>
@@ -1063,7 +1106,7 @@
 
       <div class="panel">
         <div class="section-title">💾 1-Tap Full Backup &amp; Restore</div>
-        <div class="section-sub">Save or restore all venues, catch logs, Deeper scans, kit checklist, alerts &amp; custom logo in one JSON file</div>
+        <div class="section-sub">Save or restore all venues, venue notes, catch logs, Deeper scans, kit checklist, alerts &amp; custom logo in one JSON file</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <button class="btn-green" onclick="exportFullBackup()">Export Full Backup</button>
           <button class="btn-dark" onclick="document.getElementById('backup-input').click()">Restore Backup</button>
@@ -1072,7 +1115,7 @@
       </div>
 
       <div class="footer-note">
-        Weather &amp; Geocoding: Open-Meteo API • River Levels &amp; Water Quality Sondes: This uses Environment Agency flood and river level data from the real-time data API (Beta) &amp; Hydrology API, licensed under the Open Government Licence v3.0.<br />
+        Weather &amp; Geocoding: Open-Meteo API • Waterway Discovery: OpenStreetMap Overpass API • River Levels &amp; Water Quality Sondes: Environment Agency Flood &amp; Hydrology APIs (Open Government Licence v3.0).<br />
         Always verify bankside safety, flood warnings, local club rules, and pike welfare guidelines before fishing.
       </div>
     </div>
@@ -1179,7 +1222,7 @@
       </div>
 
       <div class="footer-note">
-        Weather &amp; Geocoding: Open-Meteo API • River Levels &amp; Water Quality Sondes: This uses Environment Agency flood and river level data from the real-time data API (Beta) &amp; Hydrology API, licensed under the Open Government Licence v3.0.<br />
+        Weather &amp; Geocoding: Open-Meteo API • Waterway Discovery: OpenStreetMap Overpass API • River Levels &amp; Water Quality Sondes: Environment Agency Flood &amp; Hydrology APIs (Open Government Licence v3.0).<br />
         Always verify bankside safety, flood warnings, local club rules, and pike welfare guidelines before fishing.
       </div>
     </div>
@@ -1196,11 +1239,53 @@
 
   <script>
     const DEFAULT_VENUES = [
-      { name: "River Trent (Burton upon Trent)", lat: 52.799, lon: -1.635, type: "River" },
-      { name: "River Severn (Bewdley)", lat: 52.376, lon: -2.317, type: "River" },
-      { name: "Coventry Canal (Amington)", lat: 52.633, lon: -1.675, type: "Canal" },
-      { name: "Pitsford Reservoir", lat: 52.323, lon: -0.887, type: "Stillwater" },
-      { name: "River Anker (Tamworth)", lat: 52.634, lon: -1.695, type: "River" }
+      { name: "River Trent (Burton upon Trent)", lat: 52.799, lon: -1.635, type: "River", notes: "" },
+      { name: "River Trent (Drakelow / Walton)", lat: 52.779, lon: -1.653, type: "River", notes: "" },
+      { name: "River Trent (Newark / Collingham)", lat: 53.081, lon: -0.809, type: "River", notes: "" },
+      { name: "River Anker (Amington / Tamworth)", lat: 52.633, lon: -1.658, type: "River", notes: "" },
+      { name: "River Tame (Elford / Tamworth)", lat: 52.688, lon: -1.724, type: "River", notes: "" },
+      { name: "River Mease (Croxall)", lat: 52.725, lon: -1.714, type: "River", notes: "" },
+      { name: "River Dove (Tutbury / Clay Mills)", lat: 52.856, lon: -1.678, type: "River", notes: "" },
+      { name: "River Derwent (Derby / Borrowash)", lat: 52.905, lon: -1.391, type: "River", notes: "" },
+      { name: "River Soar (Loughborough / Barrow)", lat: 52.752, lon: -1.152, type: "River", notes: "" },
+      { name: "River Severn (Bewdley)", lat: 52.376, lon: -2.317, type: "River", notes: "" },
+      { name: "River Severn (Shrewsbury)", lat: 52.707, lon: -2.754, type: "River", notes: "" },
+      { name: "Warwickshire Avon (Stratford / Evesham)", lat: 52.191, lon: -1.706, type: "River", notes: "" },
+      { name: "River Wye (Hereford / Ross-on-Wye)", lat: 51.914, lon: -2.587, type: "River", notes: "" },
+      { name: "River Thames (Oxford / Abingdon)", lat: 51.671, lon: -1.282, type: "River", notes: "" },
+      { name: "River Thames (Reading / Henley)", lat: 51.461, lon: -0.968, type: "River", notes: "" },
+      { name: "River Great Ouse (Bedford / St Neots)", lat: 52.228, lon: -0.268, type: "River", notes: "" },
+      { name: "River Nene (Peterborough / Oundle)", lat: 52.481, lon: -0.468, type: "River", notes: "" },
+      { name: "River Witham (Lincoln / Bardney)", lat: 53.214, lon: -0.332, type: "River", notes: "" },
+      { name: "River Welland (Spalding)", lat: 52.785, lon: -0.152, type: "River", notes: "" },
+      { name: "River Yorkshire Ouse (York)", lat: 53.958, lon: -1.082, type: "River", notes: "" },
+      { name: "River Aire & Calder (Castleford)", lat: 53.726, lon: -1.356, type: "River", notes: "" },
+      { name: "River Wharfe (Tadcaster)", lat: 53.884, lon: -1.264, type: "River", notes: "" },
+      { name: "River Ribble (Preston / Ribchester)", lat: 53.812, lon: -2.531, type: "River", notes: "" },
+      { name: "River Dane & Weaver (Northwich)", lat: 53.258, lon: -2.518, type: "River", notes: "" },
+      { name: "River Dee (Chester / Farndon)", lat: 53.083, lon: -2.878, type: "River", notes: "" },
+      { name: "River Tees (Yarm)", lat: 54.511, lon: -1.356, type: "River", notes: "" },
+      { name: "River Tyne (Hexham / Corbridge)", lat: 54.974, lon: -2.018, type: "River", notes: "" },
+      { name: "River Eden (Carlisle)", lat: 54.895, lon: -2.938, type: "River", notes: "" },
+      { name: "Hampshire Avon (Ringwood / Christchurch)", lat: 50.846, lon: -1.789, type: "River", notes: "" },
+      { name: "Dorset Stour (Throop / Wimborne)", lat: 50.768, lon: -1.838, type: "River", notes: "" },
+      { name: "River Kennet (Newbury)", lat: 51.401, lon: -1.323, type: "River", notes: "" },
+      { name: "River Lea (Ware / Waltham Abbey)", lat: 51.688, lon: -0.012, type: "River", notes: "" },
+      { name: "Norfolk Broads (Wroxham / Potter Heigham)", lat: 52.708, lon: 1.408, type: "River", notes: "" },
+      { name: "Coventry Canal (Amington / Tamworth)", lat: 52.633, lon: -1.675, type: "Canal", notes: "" },
+      { name: "Trent & Mersey Canal (Alrewas / Burton)", lat: 52.731, lon: -1.748, type: "Canal", notes: "" },
+      { name: "Grand Union Canal (Foxton / Milton Keynes)", lat: 52.498, lon: -0.978, type: "Canal", notes: "" },
+      { name: "Oxford Canal (Rugby / Banbury)", lat: 52.371, lon: -1.261, type: "Canal", notes: "" },
+      { name: "Pitsford Reservoir (Northants)", lat: 52.323, lon: -0.887, type: "Stillwater", notes: "" },
+      { name: "Rutland Water (Oakham)", lat: 52.656, lon: -0.642, type: "Stillwater", notes: "" },
+      { name: "Grafham Water (Cambridgeshire)", lat: 52.296, lon: -0.318, type: "Stillwater", notes: "" },
+      { name: "Chew Valley Lake (Somerset)", lat: 51.334, lon: -2.616, type: "Stillwater", notes: "" },
+      { name: "Blagdon Lake (Somerset)", lat: 51.336, lon: -2.712, type: "Stillwater", notes: "" },
+      { name: "Carsington Water (Derbyshire)", lat: 53.061, lon: -1.628, type: "Stillwater", notes: "" },
+      { name: "Draycote Water (Warwickshire)", lat: 52.328, lon: -1.334, type: "Stillwater", notes: "" },
+      { name: "Esthwaite Water (Lake District)", lat: 54.358, lon: -2.986, type: "Stillwater", notes: "" },
+      { name: "Windermere (Lake District)", lat: 54.378, lon: -2.936, type: "Stillwater", notes: "" },
+      { name: "Loch Lomond (Scotland)", lat: 56.085, lon: -4.572, type: "Stillwater", notes: "" }
     ];
 
     const KIT_ITEMS = [
@@ -1214,8 +1299,16 @@
       "Warm waterproof layers & headlamp"
     ];
 
+    function loadMergedVenues() {
+      const saved = JSON.parse(localStorage.getItem("pc_pro_venues") || "null");
+      if (!saved || !Array.isArray(saved) || !saved.length) return DEFAULT_VENUES;
+      const seen = new Set(saved.map(v => v.name.replace(/^★\s*/, "")));
+      const extras = DEFAULT_VENUES.filter(v => !seen.has(v.name));
+      return [...saved, ...extras];
+    }
+
     let state = {
-      venues: JSON.parse(localStorage.getItem("pc_pro_venues") || "null") || DEFAULT_VENUES,
+      venues: loadMergedVenues(),
       selectedIdx: 0,
       waterType: "River",
       wx: null,
@@ -1225,6 +1318,7 @@
       kitChecked: JSON.parse(localStorage.getItem("pc_pro_kit") || "[true,true,true,false,false,false,false,false]"),
       deeperScan: JSON.parse(localStorage.getItem("pc_pro_deeper") || "null"),
       deeperHistory: JSON.parse(localStorage.getItem("pc_pro_deeper_hist") || "[]"),
+      discoveredWaters: [],
       chartSeries: null,
       eaSeries: null,
       timerMins: 45,
@@ -1254,10 +1348,26 @@
       sel.innerHTML = state.venues.map((v, i) => `<option value="${i}">${v.name}</option>`).join("");
       sel.value = String(Math.min(state.selectedIdx, state.venues.length - 1));
       const cur = state.venues[state.selectedIdx] || state.venues[0];
-      document.getElementById("active-venue-label").textContent = `📍 ${cur.name}`;
+      const noteSnippet = cur.notes ? ` • 📝 ${cur.notes.slice(0, 42)}${cur.notes.length > 42 ? "..." : ""}` : "";
+      document.getElementById("active-venue-label").textContent = `📍 ${cur.name}${noteSnippet}`;
       document.getElementById("sync-text").textContent = `Syncing live weather & EA telemetry for ${cur.name}...`;
       document.getElementById("alert-venue-sub").textContent = `Scans the next 72 hourly slots for ${cur.name} against your triggers`;
       document.getElementById("c-wtype").value = state.waterType;
+      document.getElementById("venue-notes-input").value = cur.notes || "";
+    }
+
+    function toggleVenueNotes() {
+      const box = document.getElementById("venue-notes-box");
+      box.style.display = box.style.display === "block" ? "none" : "block";
+    }
+
+    function saveVenueNotes() {
+      const cur = state.venues[state.selectedIdx];
+      cur.notes = document.getElementById("venue-notes-input").value.trim();
+      saveVenues();
+      renderVenueSelect();
+      document.getElementById("venue-notes-box").style.display = "none";
+      showToast("📝 Saved venue intel!");
     }
 
     function setWaterType(type) {
@@ -1303,13 +1413,83 @@
         if (data.results && data.results.length) {
           const r = data.results[0];
           const label = `${r.name}${r.admin2 ? " (" + r.admin2 + ")" : ""}`;
-          state.venues.unshift({ name: label, lat: r.latitude, lon: r.longitude, type: state.waterType });
+          state.venues.unshift({ name: label, lat: r.latitude, lon: r.longitude, type: state.waterType, notes: "" });
           state.selectedIdx = 0;
           saveVenues();
           renderVenueSelect();
           refreshAll();
         }
       } catch (e) {}
+    }
+
+    async function discoverLocalWaters() {
+      const cur = state.venues[state.selectedIdx];
+      const box = document.getElementById("discovery-box");
+      const list = document.getElementById("discovery-list");
+      box.style.display = "block";
+      list.innerHTML = `<div style="color:var(--muted);font-size:0.82rem;">Scanning UK rivers, canals, lakes &amp; fisheries within 12km of ${cur.name}...</div>`;
+
+      const query = `[out:json][timeout:15];(
+        way["waterway"~"river|canal"](around:12000,${cur.lat},${cur.lon});
+        way["natural"="water"]["name"](around:12000,${cur.lat},${cur.lon});
+        relation["natural"="water"]["name"](around:12000,${cur.lat},${cur.lon});
+        node["leisure"="fishing"]["name"](around:12000,${cur.lat},${cur.lon});
+        way["leisure"="fishing"]["name"](around:12000,${cur.lat},${cur.lon});
+      );out center 40;`;
+
+      try {
+        const res = await fetch("https://overpass-api.de/api/interpreter", {
+          method: "POST",
+          body: "data=" + encodeURIComponent(query)
+        });
+        const data = await res.json();
+        const map = new Map();
+        (data.elements || []).forEach(el => {
+          const tags = el.tags || {};
+          if (!tags.name) return;
+          const lat = el.lat || (el.center && el.center.lat);
+          const lon = el.lon || (el.center && el.center.lon);
+          if (!lat || !lon) return;
+          const isCanal = tags.waterway === "canal";
+          const isRiver = tags.waterway === "river";
+          const wType = isCanal ? "Canal" : isRiver ? "River" : "Stillwater";
+          const accessNote = tags.fishing ? `Fishing: ${tags.fishing}` : tags.access ? `Access: ${tags.access}` : tags.operator ? `Club/Op: ${tags.operator}` : wType;
+          if (!map.has(tags.name)) {
+            map.set(tags.name, { name: tags.name, lat, lon, type: wType, notes: accessNote });
+          }
+        });
+
+        const found = Array.from(map.values()).slice(0, 18);
+        state.discoveredWaters = found;
+        if (!found.length) {
+          list.innerHTML = `<div style="color:var(--muted);font-size:0.82rem;">No named waterways or fisheries returned in this radius—try searching a nearby town first.</div>`;
+          return;
+        }
+        list.innerHTML = found.map((item, idx) => `
+          <div class="disc-item">
+            <div>
+              <strong>${item.name}</strong>
+              <div style="font-size:0.74rem;color:var(--muted);">${item.type} • ${item.notes}</div>
+            </div>
+            <button class="btn-green" style="padding:5px 10px;font-size:0.75rem;" onclick="addDiscoveredVenue(${idx})">+ Load</button>
+          </div>
+        `).join("");
+      } catch (e) {
+        list.innerHTML = `<div style="color:var(--muted);font-size:0.82rem;">Overpass waterway lookup timed out—try again in a moment.</div>`;
+      }
+    }
+
+    function addDiscoveredVenue(idx) {
+      const item = state.discoveredWaters[idx];
+      if (!item) return;
+      state.venues.unshift({ name: item.name, lat: item.lat, lon: item.lon, type: item.type, notes: item.notes });
+      state.selectedIdx = 0;
+      setWaterType(item.type);
+      saveVenues();
+      renderVenueSelect();
+      refreshAll();
+      document.getElementById("discovery-box").style.display = "none";
+      showToast(`📍 Loaded ${item.name}`);
     }
 
     function useGPS() {
@@ -1319,7 +1499,8 @@
           name: `GPS Mark (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`,
           lat: pos.coords.latitude,
           lon: pos.coords.longitude,
-          type: state.waterType
+          type: state.waterType,
+          notes: ""
         });
         state.selectedIdx = 0;
         saveVenues();
@@ -1428,42 +1609,56 @@
       }
     }
 
-    async function loadGauges() {
-      const v = state.venues[state.selectedIdx];
+    function populateEaStations(items) {
       const sel = document.getElementById("ea-station-select");
       const upSel = document.getElementById("upstream-select");
       const listBox = document.getElementById("ea-gauges-list");
+      state.gauges = items;
+      state.selectedGaugeIdx = 0;
+
+      if (!items.length) {
+        sel.innerHTML = `<option>No EA level stations found</option>`;
+        listBox.innerHTML = "";
+        return;
+      }
+
+      sel.innerHTML = items.map((s, i) => `<option value="${i}">${s.riverName ? s.riverName + " — " : ""}${s.label}</option>`).join("");
+      upSel.innerHTML = `<option value="">-- Select an upstream gauge (35km) --</option>` +
+        items.map((s, i) => `<option value="${i}">${s.label} (${s.riverName || "EA"})</option>`).join("");
+
+      listBox.innerHTML = items.slice(0, 6).map((s, i) => {
+        const m = Array.isArray(s.measures) ? s.measures[0] : s.measures;
+        const val = m && m.latestReading ? Number(m.latestReading.value).toFixed(2) : "--";
+        return `<div class="gauge-item" onclick="state.selectedGaugeIdx=${i};document.getElementById('ea-station-select').value='${i}';selectEaStation();" style="cursor:pointer;">
+          <div><div style="font-weight:700;font-size:0.86rem;">${s.label}</div><div style="font-size:0.74rem;color:var(--muted);">${s.riverName || "EA Station"}</div></div>
+          <div style="font-weight:800;color:var(--emerald-bright);">${val} m</div>
+        </div>`;
+      }).join("");
+
+      selectEaStation();
+    }
+
+    async function loadGauges() {
+      const v = state.venues[state.selectedIdx];
       try {
-        const url = `https://environment.data.gov.uk/flood-monitoring/id/stations?lat=${v.lat}&long=${v.lon}&dist=35&parameter=level&_limit=10`;
+        const url = `https://environment.data.gov.uk/flood-monitoring/id/stations?lat=${v.lat}&long=${v.lon}&dist=35&parameter=level&_limit=12`;
         const res = await fetch(url);
         const data = await res.json();
-        const items = data.items || [];
-        state.gauges = items;
-        state.selectedGaugeIdx = 0;
-
-        if (!items.length) {
-          sel.innerHTML = `<option>No EA level stations nearby</option>`;
-          listBox.innerHTML = "";
-          return;
-        }
-
-        sel.innerHTML = items.map((s, i) => `<option value="${i}">${s.riverName ? s.riverName + " — " : ""}${s.label}</option>`).join("");
-        upSel.innerHTML = `<option value="">-- Select an upstream gauge (35km) --</option>` +
-          items.map((s, i) => `<option value="${i}">${s.label} (${s.riverName || "EA"})</option>`).join("");
-
-        listBox.innerHTML = items.slice(0, 5).map((s, i) => {
-          const m = Array.isArray(s.measures) ? s.measures[0] : s.measures;
-          const val = m && m.latestReading ? Number(m.latestReading.value).toFixed(2) : "--";
-          return `<div class="gauge-item" onclick="state.selectedGaugeIdx=${i};document.getElementById('ea-station-select').value='${i}';selectEaStation();" style="cursor:pointer;">
-            <div><div style="font-weight:700;font-size:0.86rem;">${s.label}</div><div style="font-size:0.74rem;color:var(--muted);">${s.riverName || "EA Station"}</div></div>
-            <div style="font-weight:800;color:var(--emerald-bright);">${val} m</div>
-          </div>`;
-        }).join("");
-
-        selectEaStation();
+        populateEaStations(data.items || []);
       } catch (e) {
-        sel.innerHTML = `<option>EA feed unavailable right now</option>`;
+        document.getElementById("ea-station-select").innerHTML = `<option>EA feed unavailable right now</option>`;
       }
+    }
+
+    async function searchEaByRiver() {
+      const rName = document.getElementById("ea-river-search").value.trim();
+      if (!rName) return;
+      try {
+        const res = await fetch(`https://environment.data.gov.uk/flood-monitoring/id/stations?riverName=${encodeURIComponent(rName)}&parameter=level&_limit=15`);
+        const data = await res.json();
+        populateEaStations(data.items || []);
+        showToast(`Loaded ${(data.items || []).length} EA stations for ${rName}`);
+      } catch (e) {}
     }
 
     async function selectEaStation() {
@@ -1789,7 +1984,7 @@
 
       const dir = degToDir(cur.wind_direction_10m);
       const factors = [
-        { name: "Barometric Trend (22%)", score: baroScore, sub: `${baroTrendLabel} •${rateTag}` },
+        { name: "Barometric Trend (22%)", score: baroScore, sub: `${baroTrendLabel} • ${rateTag}` },
         { name: "Cloud & Light (20%)", score: cloudScore, sub: lightLabel },
         { name: "Wind & Air Mass (14%)", score: windScore, sub: `${Math.round(cur.wind_speed_10m)} mph${dir} • Mild Atlantic` },
         { name: "Water Temp & Trend (18%)", score: wtempScore, sub: `${waterTemp.toFixed(1)}°C (${hasDeeperTemp ? "Deeper PRO+ 2" : "Est. Air Proxy"})` },
@@ -2050,8 +2245,8 @@
 
     async function renderCompare() {
       const box = document.getElementById("compare-list");
-      box.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;padding-top:10px;">Ranking saved venues live...</div>`;
-      const rows = await Promise.all(state.venues.slice(0, 5).map(async (v, idx) => {
+      box.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;padding-top:10px;">Ranking top saved venues live...</div>`;
+      const rows = await Promise.all(state.venues.slice(0, 6).map(async (v, idx) => {
         try {
           const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${v.lat}&longitude=${v.lon}&current=pressure_msl,wind_speed_10m,cloud_cover,temperature_2m&wind_speed_unit=mph&timezone=Europe%2FLondon`);
           const j = await r.json();
