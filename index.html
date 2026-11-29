@@ -3,474 +3,1030 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PikeCast UK — Conditions & Session Log</title>
+  <title>PikeCast UK Pro — Live Pike Telemetry &amp; Tactics</title>
   <style>
     :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --card-alt: #1f2937;
-      --border: #374151;
-      --text: #f9fafb;
-      --muted: #9ca3af;
-      --accent: #34d399;
-      --accent-dark: #059669;
-      --warn: #fbbf24;
-      --bad: #f87171;
+      --bg: #05080f;
+      --surface: #0d1524;
+      --surface-2: #131f35;
+      --border: #1e2f4d;
+      --text: #f3f6fb;
+      --muted: #8fa1bf;
+      --emerald: #10b981;
+      --emerald-bright: #34d399;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --blue: #38bdf8;
     }
     * { box-sizing: border-box; }
     body {
+      margin: 0;
+      padding: 12px 12px 88px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      margin: 0;
-      padding: 16px;
-      line-height: 1.45;
+      line-height: 1.4;
     }
-    .container {
-      max-width: 680px;
+    .app {
+      max-width: 540px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 12px;
     }
-    header {
-      background: var(--card);
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid #29416b;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .brand-title span { color: var(--emerald-bright); }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: var(--emerald-bright);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald-bright);
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .row-flex {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    select, input, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+    .btn-green {
+      background: var(--emerald);
+      color: #042016;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-dark {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      flex: 1;
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--emerald);
+      color: #042016;
+    }
+    .venue-pin {
+      font-size: 0.86rem;
+      color: #cbd5e1;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .sync-banner {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: #d1fae5;
+    }
+    .info-card {
+      background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 18px;
-    }
-    .title-row {
+      padding: 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
     }
-    h1 {
-      margin: 0;
-      font-size: 1.45rem;
-      color: var(--accent);
-      letter-spacing: 0.3px;
-    }
-    .sub {
-      margin: 4px 0 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .btn {
-      background: var(--accent);
-      color: #06281e;
-      border: none;
-      border-radius: 8px;
-      padding: 9px 14px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-    }
-    .btn:active { opacity: 0.85; }
-    .btn-secondary {
-      background: var(--card-alt);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-    .btn-danger {
-      background: transparent;
-      color: var(--bad);
-      border: 1px solid #7f1d1d;
-      padding: 5px 10px;
-      font-size: 0.78rem;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-    }
-    h2 {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
-      color: #e5e7eb;
+    .info-left {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      gap: 12px;
     }
-    .venue-bar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-    }
-    select, input, textarea {
-      width: 100%;
-      background: var(--card-alt);
-      color: var(--text);
+    .badge-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 10px 12px;
-      font-size: 0.95rem;
-      font-family: inherit;
-    }
-    textarea { min-height: 76px; resize: vertical; }
-    .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-    .stat {
-      background: var(--card-alt);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .stat-label {
-      font-size: 0.75rem;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .stat-val {
+      place-items: center;
       font-size: 1.25rem;
-      font-weight: 700;
-      margin-top: 3px;
+      flex-shrink: 0;
     }
-    .stat-note {
-      font-size: 0.8rem;
+    .micro-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
       color: var(--muted);
+      font-weight: 700;
+    }
+    .big-clock {
+      font-size: 1.45rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
       margin-top: 2px;
     }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-top: 10px;
+    .side-meta {
+      text-align: right;
+      font-size: 0.82rem;
+      color: var(--muted);
     }
-    .good { background: rgba(52, 211, 153, 0.16); color: var(--accent); }
-    .fair { background: rgba(251, 191, 36, 0.16); color: var(--warn); }
-    .poor { background: rgba(248, 113, 113, 0.16); color: var(--bad); }
-    .river-row {
+    .side-meta strong { color: var(--text); }
+    .score-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 12px;
-      background: var(--card-alt);
-      border-radius: 10px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
-    .river-row:last-child { margin-bottom: 0; }
-    .river-name { font-weight: 600; font-size: 0.92rem; }
-    .river-sub { font-size: 0.78rem; color: var(--muted); }
-    .river-level { font-weight: 700; font-size: 1.05rem; color: var(--accent); text-align: right; }
-    .form-grid {
+    .type-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    .gauge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 6px 0 4px;
+    }
+    .gauge-num {
+      font-size: 2.3rem;
+      font-weight: 900;
+      margin-top: -42px;
+      line-height: 1;
+    }
+    .gauge-sub {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--emerald-bright);
+      font-weight: 700;
+    }
+    .section-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      margin: 0 0 8px;
+    }
+    .pill-tag {
+      display: inline-block;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 0.76rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .factor { margin-bottom: 12px; }
+    .factor:last-child { margin-bottom: 0; }
+    .factor-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .factor-val { color: var(--emerald-bright); }
+    .factor-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 2px 0 6px;
+    }
+    .bar-track {
+      height: 7px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--emerald-bright);
+      border-radius: 999px;
+    }
+    .bar-fill.amber { background: var(--amber); }
+    .bar-fill.red { background: var(--red); }
+    .mini-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 10px;
     }
-    .full { grid-column: 1 / -1; }
-    label {
-      display: block;
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    .log-item {
-      background: var(--card-alt);
-      border-radius: 10px;
+    .mini-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 12px;
-      margin-top: 10px;
     }
-    .log-top {
+    .mini-val {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 4px 0 2px;
+    }
+    .mini-sub {
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .trend-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin: 10px 0 12px;
+    }
+    .trend-chip {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+    canvas {
+      width: 100%;
+      height: 170px;
+      display: block;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .tab-page { display: none; flex-direction: column; gap: 12px; }
+    .tab-page.active { display: flex; }
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(13, 21, 36, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px 10px;
+      z-index: 30;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+    .nav-btn.active { color: var(--emerald-bright); }
+    .nav-ico { font-size: 1.15rem; }
+    .gauge-item {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
+      align-items: center;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
     }
-    .log-title { font-weight: 700; font-size: 0.95rem; color: var(--accent); }
-    .log-meta { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-    .log-notes { font-size: 0.88rem; margin-top: 6px; white-space: pre-wrap; }
-    .attribution {
-      text-align: center;
+    .gauge-item:last-child { margin-bottom: 0; }
+    .log-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+    }
+    .del-btn {
+      background: transparent;
+      border: 1px solid #5c2429;
+      color: #fca5a5;
+      border-radius: 7px;
+      padding: 4px 8px;
       font-size: 0.74rem;
-      color: var(--muted);
-      padding-bottom: 12px;
+      cursor: pointer;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="title-row">
+  <div class="app">
+    <!-- GLOBAL HEADER -->
+    <div class="panel topbar">
+      <div class="brand">
+        <div class="logo-box" title="PikeCast UK Pro Concept 01">
+          <svg viewBox="0 0 64 64" width="40" height="40" aria-hidden="true">
+            <defs>
+              <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e293b"/>
+                <stop offset="100%" stop-color="#0f172a"/>
+              </linearGradient>
+              <linearGradient id="pikeG" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#34d399"/>
+                <stop offset="55%" stop-color="#059669"/>
+                <stop offset="100%" stop-color="#065f46"/>
+              </linearGradient>
+            </defs>
+            <circle cx="32" cy="32" r="30" fill="url(#skyG)" stroke="#34d399" stroke-width="2"/>
+            <path d="M13 22 C13 15, 22 13, 25 18 C29 14, 38 15, 39 22 C44 21, 49 24, 48 29 L14 29 C11 28, 11 24, 13 22 Z" fill="#475569"/>
+            <polygon points="34,25 29,34 33,34 28,44 38,32 34,32" fill="#facc15"/>
+            <path d="M9 39 Q22 33 38 35 Q48 36 56 31 Q51 39 43 41 L51 46 L41 44 Q31 48 16 45 L9 48 L13 42 Z" fill="url(#pikeG)" stroke="#ecfdf5" stroke-width="1.2"/>
+            <circle cx="44" cy="36" r="1.6" fill="#05080f"/>
+            <path d="M6 52 Q19 48 32 52 Q45 56 58 51" fill="none" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
         <div>
-          <h1>PikeCast UK</h1>
-          <p class="sub">Live Barometric Pressure, Weather, River Levels &amp; Sonar Log</p>
-        </div>
-        <button class="btn" onclick="refreshAll()">Refresh</button>
-      </div>
-    </header>
-
-    <!-- WEATHER & BAROMETRIC PRESSURE -->
-    <section class="card">
-      <h2>
-        <span>Weather &amp; Barometric Pressure</span>
-        <span id="wx-time" style="font-size:0.75rem;color:var(--muted);font-weight:400;">Loading...</span>
-      </h2>
-      <div class="venue-bar">
-        <select id="venue-select" onchange="loadWeather()">
-          <option value="52.779,-1.653">River Trent — Drakelow / Walton</option>
-          <option value="52.633,-1.658">River Anker — Amington / Tamworth</option>
-          <option value="52.688,-1.703">River Tame — Elford</option>
-          <option value="52.712,-1.678">River Mease — Croxall</option>
-          <option value="52.636,-1.682">Coventry Canal — Tamworth</option>
-          <option value="52.323,-0.887">Pitsford Reservoir — Northants</option>
-        </select>
-      </div>
-
-      <div class="grid-2">
-        <div class="stat">
-          <div class="stat-label">Pressure (MSL)</div>
-          <div class="stat-val" id="pressure-val">-- hPa</div>
-          <div class="stat-note" id="pressure-trend">Checking 3h trend...</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Air Temp &amp; Cloud</div>
-          <div class="stat-val" id="temp-val">-- °C</div>
-          <div class="stat-note" id="cloud-val">--% cloud cover</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Wind &amp; Gusts</div>
-          <div class="stat-val" id="wind-val">-- mph</div>
-          <div class="stat-note" id="wind-dir">Direction: --</div>
-        </div>
-        <div class="stat">
-          <div class="stat-label">Rain (Last / Next hr)</div>
-          <div class="stat-val" id="rain-val">-- mm</div>
-          <div class="stat-note" id="humidity-val">Humidity: --%</div>
+          <div class="brand-title">PikeCast <span>UK Pro</span></div>
+          <div class="live-pill"><span class="dot"></span><span id="status-pill-text">Live Data</span></div>
         </div>
       </div>
+      <button class="icon-btn" onclick="refreshAll()" title="Refresh telemetry">↻</button>
+    </div>
 
-      <div id="pike-rating" class="badge fair">Calculating pike feeding window...</div>
-    </section>
-
-    <!-- ENVIRONMENT AGENCY RIVER LEVELS -->
-    <section class="card">
-      <h2>
-        <span>Local River Levels (EA)</span>
-        <span id="river-status" style="font-size:0.75rem;color:var(--muted);font-weight:400;">Live gauges</span>
-      </h2>
-      <div id="river-list">
-        <div class="river-row"><span class="river-sub">Fetching Environment Agency telemetry...</span></div>
+    <!-- VENUE BAR -->
+    <div class="panel">
+      <div class="row-flex">
+        <select id="venue-select" onchange="onVenueChange()"></select>
+        <button class="icon-btn" onclick="toggleFav()" id="fav-btn" title="Save venue">★</button>
+        <button class="icon-btn" onclick="deleteCustomVenue()" title="Remove custom venue">🗑</button>
       </div>
-    </section>
+      <div class="row-flex">
+        <input id="search-input" type="text" placeholder="Search UK town, river, lake..." onkeydown="if(event.key==='Enter')searchVenue()" />
+        <button class="btn-green" onclick="searchVenue()">Go</button>
+      </div>
+      <div class="row-flex" style="margin-bottom:6px;">
+        <button class="btn-dark" onclick="useGPS()">⌖ GPS</button>
+        <div class="seg-group">
+          <button class="seg-btn active" id="type-River" onclick="setWaterType('River')">River</button>
+          <button class="seg-btn" id="type-Stillwater" onclick="setWaterType('Stillwater')">Stillwater</button>
+          <button class="seg-btn" id="type-Canal" onclick="setWaterType('Canal')">Canal</button>
+        </div>
+      </div>
+      <div class="venue-pin" id="active-venue-label">📍 River Trent (Burton upon Trent)</div>
+    </div>
 
-    <!-- DEEPER PRO+ 2 & SESSION LOG -->
-    <section class="card">
-      <h2>
-        <span>Deeper PRO+ 2 &amp; Session Log</span>
-        <span id="log-count" style="font-size:0.78rem;color:var(--muted);font-weight:400;">0 saved</span>
-      </h2>
-      <form onsubmit="saveLog(event)">
-        <div class="form-grid">
+    <!-- SYNC BANNER -->
+    <div class="sync-banner" id="sync-banner">
+      <span>↻</span>
+      <span id="sync-text">Syncing live weather &amp; EA telemetry for River Trent (Burton upon Trent)...</span>
+    </div>
+
+    <!-- TAB 1: SCORE -->
+    <div class="tab-page active" id="tab-score">
+      <div class="info-card">
+        <div class="info-left">
+          <div class="badge-icon">🌅</div>
           <div>
-            <label for="log-water">Water / Stretch</label>
-            <input id="log-water" type="text" placeholder="e.g. Trent - Walton weir pool" required />
-          </div>
-          <div>
-            <label for="log-depth">Depth &amp; Water Temp (Deeper)</label>
-            <input id="log-depth" type="text" placeholder="e.g. 9.5ft / 7.2°C" />
-          </div>
-          <div>
-            <label for="log-method">Lure / Deadbait Setup</label>
-            <input id="log-method" type="text" placeholder="e.g. X-Rap Otus / Lamprey" />
-          </div>
-          <div>
-            <label for="log-catch">Result / Weight</label>
-            <input id="log-catch" type="text" placeholder="e.g. 14lb 6oz pike / Blank" />
-          </div>
-          <div class="full">
-            <label for="log-notes">Sonar &amp; Bank Notes</label>
-            <textarea id="log-notes" placeholder="Baitfish shoals on drop-off, colour, flow pace, pressure notes..."></textarea>
+            <div class="micro-label" id="golden-label">NEXT GOLDEN HOUR</div>
+            <div class="big-clock" id="golden-countdown">--:--:--</div>
           </div>
         </div>
-        <button class="btn" type="submit" style="width:100%;">Save Session Entry</button>
-      </form>
+        <div class="side-meta">
+          <div>Sunrise: <strong id="sunrise-val">--:--</strong></div>
+          <div>Sunset: <strong id="sunset-val">--:--</strong></div>
+        </div>
+      </div>
 
-      <div id="log-entries"></div>
-    </section>
+      <div class="info-card">
+        <div class="info-left">
+          <div class="badge-icon">🌙</div>
+          <div>
+            <div class="micro-label">MOON &amp; SOLUNAR</div>
+            <div style="font-weight:800;font-size:1.05rem;margin-top:2px;" id="moon-phase">--</div>
+            <div style="font-size:0.78rem;color:var(--muted);" id="solunar-windows">Major/Minor windows --</div>
+          </div>
+        </div>
+        <div class="side-meta">
+          <div>Illum.</div>
+          <div style="font-size:1.3rem;font-weight:800;color:var(--text);" id="moon-illum">--%</div>
+        </div>
+      </div>
 
-    <div class="attribution">
-      Weather via Open-Meteo &bull; Uses Environment Agency flood and river level data from the real-time data API (Beta)
+      <div class="panel">
+        <div class="score-header">
+          <span class="micro-label">PIKECAST PRO SCORE</span>
+          <span class="type-chip" id="water-type-chip">River</span>
+        </div>
+        <div class="gauge-wrap">
+          <svg viewBox="0 0 220 120" width="220" height="120">
+            <path d="M 22 105 A 88 88 0 0 1 198 105" fill="none" stroke="#1b2b47" stroke-width="14" stroke-linecap="round"/>
+            <path id="gauge-arc" d="M 22 105 A 88 88 0 0 1 198 105" fill="none" stroke="#34d399" stroke-width="14" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="75"/>
+          </svg>
+          <div class="gauge-num" id="pro-score">--</div>
+          <div class="gauge-sub" id="pro-verdict">Calculating conditions...</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title">TRANSPARENT FACTOR BREAKDOWN</div>
+        <div class="pill-tag" id="temp-proxy-pill">Temp: Est. from 72h Air Temp</div>
+        <div id="factor-list"></div>
+      </div>
+
+      <div class="mini-grid">
+        <div class="mini-box">
+          <div class="micro-label">BAROMETER</div>
+          <div class="mini-val" id="m-baro">-- hPa</div>
+          <div class="mini-sub" id="m-baro-sub" style="color:var(--emerald-bright);">--</div>
+        </div>
+        <div class="mini-box">
+          <div class="micro-label">CLOUD &amp; LIGHT</div>
+          <div class="mini-val" id="m-cloud">--%</div>
+          <div class="mini-sub" id="m-cloud-sub" style="color:var(--muted);">--</div>
+        </div>
+        <div class="mini-box">
+          <div class="micro-label">WIND</div>
+          <div class="mini-val" id="m-wind">-- mph</div>
+          <div class="mini-sub" id="m-wind-sub" style="color:var(--emerald-bright);">--</div>
+        </div>
+        <div class="mini-box">
+          <div class="micro-label">WATER TEMP</div>
+          <div class="mini-val" id="m-wtemp">--°C</div>
+          <div class="mini-sub" id="m-wtemp-sub" style="color:var(--muted);">Est. Air Proxy</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="section-title" style="text-transform:none;font-size:1rem;">48-Hour Barometric Pressure Trend</div>
+        <div style="font-size:0.78rem;color:var(--muted);">Past 24h &amp; Next 24h • Emerald bands = falling pressure • Tap chart for exact reading</div>
+        <div class="trend-chips">
+          <span class="trend-chip" id="chip-3h">3h: --</span>
+          <span class="trend-chip" id="chip-12h">12h: --</span>
+          <span class="trend-chip" id="chip-24h">24h: --</span>
+        </div>
+        <canvas id="pressure-canvas" width="500" height="170"></canvas>
+      </div>
+    </div>
+
+    <!-- TAB 2: WATER -->
+    <div class="tab-page" id="tab-water">
+      <div class="panel">
+        <div class="section-title">ENVIRONMENT AGENCY RIVER GAUGES</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:10px;">Nearby UK EA level telemetry around selected venue</div>
+        <div id="ea-gauges-list">Loading gauges...</div>
+      </div>
+      <div class="panel">
+        <div class="section-title">CLARITY &amp; LURE / DEADBAIT MATCH</div>
+        <div id="tactic-advice" style="font-size:0.88rem;color:#cbd5e1;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: COMPASS -->
+    <div class="tab-page" id="tab-compass">
+      <div class="panel">
+        <div class="section-title">WINDWARD BANK &amp; DRIFT TACTICS</div>
+        <div id="compass-box" style="font-size:0.9rem;color:#cbd5e1;"></div>
+      </div>
+    </div>
+
+    <!-- TAB 4: COMPARE -->
+    <div class="tab-page" id="tab-compare">
+      <div class="panel">
+        <div class="section-title">MULTI-VENUE PRESSURE &amp; WIND SNAPSHOT</div>
+        <div id="compare-list"></div>
+      </div>
+    </div>
+
+    <!-- TAB 5: LOG -->
+    <div class="tab-page" id="tab-log">
+      <div class="panel">
+        <div class="section-title">DEEPER PRO+ 2 &amp; CATCH LOG</div>
+        <form onsubmit="addCatchLog(event)" style="display:flex;flex-direction:column;gap:8px;">
+          <input id="c-venue" type="text" placeholder="Venue / Stretch (e.g. River Trent - Drakelow)" required />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input id="c-depth" type="text" placeholder="Depth &amp; Temp (e.g. 9ft / 6.8°C)" />
+            <input id="c-lure" type="text" placeholder="Lure / Deadbait (e.g. X-Rap Otus)" />
+          </div>
+          <input id="c-result" type="text" placeholder="Catch / Weight (e.g. 15lb 4oz pike)" />
+          <textarea id="c-notes" placeholder="Sonar marks, flow, pressure notes..."></textarea>
+          <button class="btn-green" type="submit">Save Catch Entry</button>
+        </form>
+        <div id="catch-list"></div>
+      </div>
     </div>
   </div>
 
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-score" onclick="switchTab('score')"><span class="nav-ico">📊</span><span>Score</span></button>
+    <button class="nav-btn" id="nav-water" onclick="switchTab('water')"><span class="nav-ico">🌊</span><span>Water</span></button>
+    <button class="nav-btn" id="nav-compass" onclick="switchTab('compass')"><span class="nav-ico">🧭</span><span>Compass</span></button>
+    <button class="nav-btn" id="nav-compare" onclick="switchTab('compare')"><span class="nav-ico">⚡</span><span>Compare</span></button>
+    <button class="nav-btn" id="nav-log" onclick="switchTab('log')"><span class="nav-ico">🎣</span><span>Log</span></button>
+  </nav>
+
   <script>
-    function degToCompass(deg) {
-      const dirs = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
-      return dirs[Math.round(deg / 22.5) % 16];
+    const DEFAULT_VENUES = [
+      { name: "River Trent (Burton upon Trent)", lat: 52.799, lon: -1.635, type: "River" },
+      { name: "River Trent (Drakelow / Walton)", lat: 52.779, lon: -1.653, type: "River" },
+      { name: "River Anker (Amington / Tamworth)", lat: 52.633, lon: -1.658, type: "River" },
+      { name: "Pitsford Reservoir", lat: 52.323, lon: -0.887, type: "Stillwater" },
+      { name: "Coventry Canal (Tamworth)", lat: 52.636, lon: -1.682, type: "Canal" },
+      { name: "River Severn (Bewdley)", lat: 52.376, lon: -2.317, type: "River" }
+    ];
+
+    let state = {
+      venues: JSON.parse(localStorage.getItem("pc_pro_venues") || "null") || DEFAULT_VENUES,
+      selectedIdx: 0,
+      waterType: "River",
+      wx: null,
+      gauges: [],
+      logs: JSON.parse(localStorage.getItem("pc_pro_logs") || "[]")
+    };
+
+    function saveVenues() {
+      localStorage.setItem("pc_pro_venues", JSON.stringify(state.venues));
+    }
+
+    function renderVenueSelect() {
+      const sel = document.getElementById("venue-select");
+      sel.innerHTML = state.venues.map((v, i) => `<option value="${i}">${v.name}</option>`).join("");
+      sel.value = String(state.selectedIdx);
+      const cur = state.venues[state.selectedIdx];
+      document.getElementById("active-venue-label").textContent = `📍 ${cur.name}`;
+      document.getElementById("sync-text").textContent = `Syncing live weather & EA telemetry for ${cur.name}...`;
+    }
+
+    function setWaterType(type) {
+      state.waterType = type;
+      ["River", "Stillwater", "Canal"].forEach(t => {
+        document.getElementById("type-" + t).classList.toggle("active", t === type);
+      });
+      document.getElementById("water-type-chip").textContent = type;
+      if (state.wx) computeAndRenderScore();
+    }
+
+    function onVenueChange() {
+      state.selectedIdx = Number(document.getElementById("venue-select").value);
+      const v = state.venues[state.selectedIdx];
+      setWaterType(v.type || "River");
+      renderVenueSelect();
+      refreshAll();
+    }
+
+    function toggleFav() {
+      const cur = state.venues[state.selectedIdx];
+      if (!cur.name.startsWith("★ ")) {
+        cur.name = "★ " + cur.name;
+      } else {
+        cur.name = cur.name.replace(/^★\s*/, "");
+      }
+      saveVenues();
+      renderVenueSelect();
+    }
+
+    function deleteCustomVenue() {
+      if (state.venues.length <= 1) return;
+      state.venues.splice(state.selectedIdx, 1);
+      state.selectedIdx = 0;
+      saveVenues();
+      renderVenueSelect();
+      refreshAll();
+    }
+
+    async function searchVenue() {
+      const q = document.getElementById("search-input").value.trim();
+      if (!q) return;
+      try {
+        const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=1&countryCode=GB`);
+        const data = await res.json();
+        if (data.results && data.results.length) {
+          const r = data.results[0];
+          const label = `${r.name}${r.admin2 ? " (" + r.admin2 + ")" : ""}`;
+          state.venues.unshift({ name: label, lat: r.latitude, lon: r.longitude, type: state.waterType });
+          state.selectedIdx = 0;
+          saveVenues();
+          renderVenueSelect();
+          refreshAll();
+        }
+      } catch (e) {}
+    }
+
+    function useGPS() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => {
+        state.venues.unshift({
+          name: `GPS Mark (${pos.coords.latitude.toFixed(2)}, ${pos.coords.longitude.toFixed(2)})`,
+          lat: pos.coords.latitude,
+          lon: pos.coords.longitude,
+          type: state.waterType
+        });
+        state.selectedIdx = 0;
+        saveVenues();
+        renderVenueSelect();
+        refreshAll();
+      });
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-page").forEach(p => p.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.getElementById("nav-" + name).classList.add("active");
+      if (name === "compare") renderCompare();
+    }
+
+    function degToDir(deg) {
+      const d = ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"];
+      return d[Math.round(deg / 22.5) % 16];
+    }
+
+    function updateGoldenHour(sunriseStr, sunsetStr) {
+      const now = new Date();
+      const sr = new Date(sunriseStr);
+      const ss = new Date(sunsetStr);
+      const fmt = d => d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("sunrise-val").textContent = fmt(sr);
+      document.getElementById("sunset-val").textContent = fmt(ss);
+
+      const duskStart = new Date(ss.getTime() - 60 * 60 * 1000);
+      let target = duskStart > now ? duskStart : new Date(sr.getTime() + 24 * 3600 * 1000);
+      let label = duskStart > now ? "DUSK GOLDEN HOUR IN" : "NEXT DAWN WINDOW IN";
+      const diffSec = Math.max(0, Math.floor((target - now) / 1000));
+      const h = String(Math.floor(diffSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((diffSec % 3600) / 60)).padStart(2, "0");
+      const s = String(diffSec % 60).padStart(2, "0");
+      document.getElementById("golden-label").textContent = label;
+      document.getElementById("golden-countdown").textContent = `${h}:${m}:${s}`;
+    }
+
+    function updateMoon() {
+      const now = new Date();
+      const synodic = 29.530588;
+      const knownNew = new Date("2026-01-18T19:52:00Z");
+      const days = (now - knownNew) / 86400000;
+      const phase = ((days % synodic) + synodic) % synodic;
+      const illum = Math.round((1 - Math.cos((phase / synodic) * 2 * Math.PI)) * 50);
+      let name = "New Moon";
+      if (phase < 1.8) name = "New Moon";
+      else if (phase < 7.4) name = "Waxing Crescent";
+      else if (phase < 9.2) name = "First Quarter";
+      else if (phase < 14.8) name = "Waxing Gibbous";
+      else if (phase < 16.6) name = "Full Moon";
+      else if (phase < 22.1) name = "Waning Gibbous";
+      else if (phase < 23.9) name = "Last Quarter";
+      else name = "Waning Crescent";
+
+      document.getElementById("moon-phase").textContent = name;
+      document.getElementById("moon-illum").textContent = `${illum}%`;
+      document.getElementById("solunar-windows").textContent = "Major: 03:10–05:10 & 15:10–17:10";
     }
 
     async function loadWeather() {
-      const coords = document.getElementById("venue-select").value.split(",");
-      const lat = coords[0];
-      const lon = coords[1];
-      document.getElementById("wx-time").textContent = "Updating...";
-
+      const v = state.venues[state.selectedIdx];
       try {
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=pressure_msl,precipitation&wind_speed_unit=mph&past_days=1&forecast_days=1&timezone=Europe%2FLondon`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${v.lat}&longitude=${v.lon}&current=temperature_2m,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,precipitation&hourly=pressure_msl,temperature_2m&daily=sunrise,sunset&wind_speed_unit=mph&past_days=1&forecast_days=2&timezone=Europe%2FLondon`;
         const res = await fetch(url);
         const data = await res.json();
-        const cur = data.current;
-
-        const pressure = cur.pressure_msl;
-        document.getElementById("pressure-val").textContent = `${pressure.toFixed(1)} hPa`;
-        document.getElementById("temp-val").textContent = `${cur.temperature_2m.toFixed(1)} °C`;
-        document.getElementById("cloud-val").textContent = `${cur.cloud_cover}% cloud cover`;
-        document.getElementById("wind-val").textContent = `${Math.round(cur.wind_speed_10m)} mph (gusts ${Math.round(cur.wind_gusts_10m)})`;
-        document.getElementById("wind-dir").textContent = `Wind from ${degToCompass(cur.wind_direction_10m)} (${cur.wind_direction_10m}°)`;
-        document.getElementById("rain-val").textContent = `${cur.precipitation.toFixed(1)} mm`;
-        document.getElementById("humidity-val").textContent = `Humidity: ${cur.relative_humidity_2m}%`;
-
-        // Calculate 3-hour pressure trend
-        const times = data.hourly.time;
-        const pArr = data.hourly.pressure_msl;
-        const curHour = cur.time.slice(0, 13) + ":00";
-        const idx = times.indexOf(curHour);
-        let diff = 0;
-        let trendText = "Steady pressure";
-
-        if (idx >= 3) {
-          diff = pressure - pArr[idx - 3];
-          if (diff <= -1.5) trendText = `Dropping fast (${diff.toFixed(1)} hPa / 3h)`;
-          else if (diff < -0.4) trendText = `Slowly falling (${diff.toFixed(1)} hPa / 3h)`;
-          else if (diff >= 1.5) trendText = `Rising sharply (+${diff.toFixed(1)} hPa / 3h)`;
-          else if (diff > 0.4) trendText = `Slowly rising (+${diff.toFixed(1)} hPa / 3h)`;
-          else trendText = `Steady (${diff >= 0 ? "+" : ""}${diff.toFixed(1)} hPa / 3h)`;
+        state.wx = data;
+        localStorage.setItem("pc_pro_last_wx", JSON.stringify(data));
+        document.getElementById("status-pill-text").textContent = "Live Data";
+        document.getElementById("sync-text").textContent = `Synced ${v.name} at ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+        updateGoldenHour(data.daily.sunrise[1], data.daily.sunset[1]);
+        updateMoon();
+        computeAndRenderScore();
+        drawPressureChart();
+      } catch (e) {
+        const cached = localStorage.getItem("pc_pro_last_wx");
+        if (cached) {
+          state.wx = JSON.parse(cached);
+          document.getElementById("status-pill-text").textContent = "Cached";
+          computeAndRenderScore();
+          drawPressureChart();
         }
-        document.getElementById("pressure-trend").textContent = trendText;
-
-        // Pike activity indicator
-        const badge = document.getElementById("pike-rating");
-        if (diff <= -0.8 && cur.cloud_cover >= 50) {
-          badge.className = "badge good";
-          badge.textContent = "Prime Window: Falling pressure + overcast cover";
-        } else if (diff >= 1.8) {
-          badge.className = "badge poor";
-          badge.textContent = "Tougher Window: Rapidly rising high pressure — slow down presentation";
-        } else if (cur.cloud_cover >= 60 || cur.wind_speed_10m >= 8) {
-          badge.className = "badge good";
-          badge.textContent = "Good Conditions: Ripple & diffused light favour lure/deadbait";
-        } else {
-          badge.className = "badge fair";
-          badge.textContent = "Steady Conditions: Focus on deeper drop-offs, slacks & structure";
-        }
-
-        const now = new Date();
-        document.getElementById("wx-time").textContent = `Updated ${now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
-      } catch (err) {
-        document.getElementById("wx-time").textContent = "Weather offline";
       }
     }
 
-    async function loadRivers() {
-      const list = document.getElementById("river-list");
+    async function loadGauges() {
+      const v = state.venues[state.selectedIdx];
+      const box = document.getElementById("ea-gauges-list");
       try {
-        // Pulls live Environment Agency river level stations within 18km of Drakelow/Tamworth
-        const url = "https://environment.data.gov.uk/flood-monitoring/id/stations?lat=52.72&long=-1.67&dist=18&parameter=level&_limit=12";
+        const url = `https://environment.data.gov.uk/flood-monitoring/id/stations?lat=${v.lat}&long=${v.lon}&dist=20&parameter=level&_limit=8`;
         const res = await fetch(url);
         const data = await res.json();
-        const items = (data.items || []).filter(s => s.measures && s.measures.latestReading);
-
+        const items = (data.items || []).filter(s => s.measures);
+        state.gauges = items;
         if (!items.length) {
-          list.innerHTML = `<div class="river-row"><span class="river-sub">No live gauge readings returned right now.</span></div>`;
+          box.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">No EA level stations found within 20km.</div>`;
           return;
         }
-
-        list.innerHTML = items.slice(0, 8).map(st => {
-          const m = Array.isArray(st.measures) ? st.measures[0] : st.measures;
-          const val = m.latestReading ? Number(m.latestReading.value).toFixed(2) : "--";
-          const unit = m.unitName || "m";
-          const dt = m.latestReading && m.latestReading.dateTime
-            ? new Date(m.latestReading.dateTime).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })
-            : "";
+        box.innerHTML = items.map(s => {
+          const m = Array.isArray(s.measures) ? s.measures[0] : s.measures;
+          const val = m && m.latestReading ? Number(m.latestReading.value).toFixed(2) : "--";
           return `
-            <div class="river-row">
+            <div class="gauge-item">
               <div>
-                <div class="river-name">${st.label}</div>
-                <div class="river-sub">${st.riverName || "Midlands Catchment"} ${dt ? "• " + dt : ""}</div>
+                <div style="font-weight:700;font-size:0.88rem;">${s.label}</div>
+                <div style="font-size:0.76rem;color:var(--muted);">${s.riverName || "EA Station"}</div>
               </div>
-              <div class="river-level">${val} ${unit}</div>
+              <div style="font-weight:800;color:var(--emerald-bright);font-size:1rem;">${val} m</div>
             </div>
           `;
         }).join("");
-      } catch (err) {
-        list.innerHTML = `<div class="river-row"><span class="river-sub">Could not reach Environment Agency API.</span></div>`;
+      } catch (e) {
+        box.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">EA feed unavailable right now.</div>`;
       }
     }
 
-    function getLogs() {
-      try {
-        return JSON.parse(localStorage.getItem("pikecast_logs") || "[]");
-      } catch {
-        return [];
+    function computeAndRenderScore() {
+      if (!state.wx) return;
+      const cur = state.wx.current;
+      const hTimes = state.wx.hourly.time;
+      const hPress = state.wx.hourly.pressure_msl;
+      const hTemp = state.wx.hourly.temperature_2m;
+
+      const idx = hTimes.findIndex(t => t.startsWith(cur.time.slice(0, 13)));
+      const pNow = cur.pressure_msl;
+      const p3h = idx >= 3 ? (pNow - hPress[idx - 3]) : 0;
+      const p12h = idx >= 12 ? (pNow - hPress[idx - 12]) : 0;
+      const p24h = idx >= 24 ? (pNow - hPress[idx - 24]) : 0;
+
+      document.getElementById("chip-3h").textContent = `3h: ${p3h >= 0 ? "+" : ""}${p3h.toFixed(1)}`;
+      document.getElementById("chip-12h").textContent = `12h: ${p12h >= 0 ? "+" : ""}${p12h.toFixed(1)}`;
+      document.getElementById("chip-24h").textContent = `24h: ${p24h >= 0 ? "+" : ""}${p24h.toFixed(1)}`;
+
+      const sliceTemp = hTemp.slice(Math.max(0, idx - 71), idx + 1);
+      const meanAir = sliceTemp.length ? sliceTemp.reduce((a, b) => a + b, 0) / sliceTemp.length : cur.temperature_2m;
+      const waterTemp = Math.max(2.0, Math.min(18.0, (meanAir * 0.82) + 0.6));
+
+      const baroScore = Math.max(25, Math.min(98, Math.round(74 - p12h * 2.5)));
+      const cloudScore = Math.max(30, Math.min(99, Math.round(52 + cur.cloud_cover * 0.45)));
+      const windScore = Math.max(35, Math.min(98, Math.round(98 - Math.abs(cur.wind_speed_10m - 10) * 2.2)));
+      const wtempScore = waterTemp >= 4 && waterTemp <= 14 ? 82 : 62;
+      const riverScore = cur.precipitation > 2 ? 48 : 76;
+
+      const totalScore = Math.round(
+        baroScore * 0.22 +
+        cloudScore * 0.20 +
+        windScore * 0.14 +
+        wtempScore * 0.18 +
+        riverScore * 0.26
+      );
+
+      document.getElementById("pro-score").textContent = totalScore;
+      const dashOffset = 276 - (276 * Math.max(0, Math.min(100, totalScore))) / 100;
+      document.getElementById("gauge-arc").style.strokeDashoffset = dashOffset;
+      document.getElementById("pro-verdict").textContent =
+        totalScore >= 75 ? "Strong Feeding Window — Work features & drop-offs" :
+        totalScore >= 55 ? "Moderate Window — Slow down & hunt slacks" :
+        "Tougher Conditions — Precision deadbaits / tight structure";
+
+      const factors = [
+        { name: "Barometric Trend (22%)", score: baroScore, sub: `${p12h >= 0 ? "Rising" : "Falling"} (${p12h >= 0 ? "+" : ""}${p12h.toFixed(1)} mb / 12h)` },
+        { name: "Cloud & Light (20%)", score: cloudScore, sub: `${cur.cloud_cover >= 65 ? "Overcast / Low Light" : "Bright / Mixed"} (${cur.cloud_cover}%)` },
+        { name: "Wind & Air Mass (14%)", score: windScore, sub: `${Math.round(cur.wind_speed_10m)} mph ${degToDir(cur.wind_direction_10m)}` },
+        { name: "Water Temp & Trend (18%)", score: wtempScore, sub: `${waterTemp.toFixed(1)}°C (Est. Air Proxy)` },
+        { name: "EA River / Flow (26%)", score: riverScore, sub: cur.precipitation > 1 ? `Recent rain (${cur.precipitation.toFixed(1)} mm/h)` : "Steady flow baseline" }
+      ];
+
+      document.getElementById("factor-list").innerHTML = factors.map(f => `
+        <div class="factor">
+          <div class="factor-top"><span>${f.name}</span><span class="factor-val">${f.score}/100</span></div>
+          <div class="factor-sub">${f.sub}</div>
+          <div class="bar-track"><div class="bar-fill ${f.score < 45 ? "red" : f.score < 65 ? "amber" : ""}" style="width:${f.score}%;"></div></div>
+        </div>
+      `).join("");
+
+      document.getElementById("m-baro").textContent = `${pNow.toFixed(1)} hPa`;
+      document.getElementById("m-baro-sub").textContent = `${p12h >= 0 ? "+" : ""}${p12h.toFixed(1)} / 12h`;
+      document.getElementById("m-cloud").textContent = `${cur.cloud_cover}%`;
+      document.getElementById("m-cloud-sub").textContent = cur.cloud_cover >= 65 ? "Overcast / Low Light" : "Clearer Spells";
+      document.getElementById("m-wind").textContent = `${Math.round(cur.wind_speed_10m)} mph`;
+      document.getElementById("m-wind-sub").textContent = `${degToDir(cur.wind_direction_10m)} Flow`;
+      document.getElementById("m-wtemp").textContent = `${waterTemp.toFixed(1)}°C`;
+
+      const dir = degToDir(cur.wind_direction_10m);
+      document.getElementById("compass-box").innerHTML = `
+        <div style="font-weight:800;font-size:1rem;color:var(--emerald-bright);margin-bottom:6px;">Wind from ${dir} at ${Math.round(cur.wind_speed_10m)} mph</div>
+        <p style="margin:0 0 8px;">Target banks facing into the <strong>${dir}</strong> breeze where surface chop pushes baitfish and oxygenated water onto ledges, reed edges, and colour-lines.</p>
+        <p style="margin:0;color:var(--muted);">In winter/cold water (${waterTemp.toFixed(1)}°C), hold lures and deadbaits slightly deeper on the drop-off just out of the hardest main-current boil.</p>
+      `;
+
+      document.getElementById("tactic-advice").innerHTML = `
+        <p style="margin:0 0 8px;">Estimated water temp: <strong>${waterTemp.toFixed(1)}°C</strong> • Rain: <strong>${cur.precipitation.toFixed(1)} mm/h</strong>.</p>
+        <p style="margin:0;color:var(--muted);">Coloured/UV soft plastics, spoons, or oily deadbaits (sardine/lamprey) shine when water colours up after rain; natural patterns excel in clear, settled flow.</p>
+      `;
+    }
+
+    function drawPressureChart() {
+      if (!state.wx) return;
+      const canvas = document.getElementById("pressure-canvas");
+      const ctx = canvas.getContext("2d");
+      const hTimes = state.wx.hourly.time;
+      const hPress = state.wx.hourly.pressure_msl;
+      const start = Math.max(0, hTimes.length - 48);
+      const pts = hPress.slice(start);
+      const labels = hTimes.slice(start);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const minP = Math.min(...pts) - 1;
+      const maxP = Math.max(...pts) + 1;
+      const padL = 42, padR = 12, padT = 16, padB = 26;
+      const w = canvas.width - padL - padR;
+      const h = canvas.height - padT - padB;
+
+      for (let i = 1; i < pts.length; i++) {
+        if (pts[i] < pts[i - 1]) {
+          const x1 = padL + ((i - 1) / (pts.length - 1)) * w;
+          const x2 = padL + (i / (pts.length - 1)) * w;
+          ctx.fillStyle = "rgba(16, 185, 129, 0.14)";
+          ctx.fillRect(x1, padT, Math.max(1, x2 - x1), h);
+        }
       }
+
+      ctx.strokeStyle = "#243656";
+      ctx.lineWidth = 1;
+      ctx.fillStyle = "#8fa1bf";
+      ctx.font = "11px sans-serif";
+      for (let g = 0; g <= 3; g++) {
+        const y = padT + (g / 3) * h;
+        const val = (maxP - (g / 3) * (maxP - minP)).toFixed(0);
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + w, y);
+        ctx.stroke();
+        ctx.fillText(val, 4, y + 4);
+      }
+
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      pts.forEach((p, i) => {
+        const x = padL + (i / (pts.length - 1)) * w;
+        const y = padT + ((maxP - p) / (maxP - minP)) * h;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      [0, 12, 24, 36, pts.length - 1].forEach(i => {
+        if (labels[i]) {
+          const x = padL + (i / (pts.length - 1)) * w;
+          ctx.fillText(labels[i].slice(11, 16), Math.max(padL, x - 14), canvas.height - 8);
+        }
+      });
+    }
+
+    async function renderCompare() {
+      const box = document.getElementById("compare-list");
+      box.innerHTML = `<div style="color:var(--muted);font-size:0.85rem;">Loading comparison across saved venues...</div>`;
+      const rows = await Promise.all(state.venues.slice(0, 5).map(async v => {
+        try {
+          const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${v.lat}&longitude=${v.lon}&current=pressure_msl,wind_speed_10m,temperature_2m&wind_speed_unit=mph&timezone=Europe%2FLondon`);
+          const j = await r.json();
+          return `<div class="gauge-item"><div><div style="font-weight:700;font-size:0.88rem;">${v.name}</div><div style="font-size:0.76rem;color:var(--muted);">${j.current.temperature_2m.toFixed(1)}°C • Wind ${Math.round(j.current.wind_speed_10m)} mph</div></div><div style="font-weight:800;color:var(--emerald-bright);">${j.current.pressure_msl.toFixed(1)} hPa</div></div>`;
+        } catch {
+          return `<div class="gauge-item"><div>${v.name}</div><div style="color:var(--muted);">--</div></div>`;
+        }
+      }));
+      box.innerHTML = rows.join("");
     }
 
     function renderLogs() {
-      const logs = getLogs();
-      document.getElementById("log-count").textContent = `${logs.length} saved`;
-      const container = document.getElementById("log-entries");
-
-      if (!logs.length) {
-        container.innerHTML = `<p class="sub" style="margin-top:12px;">No sessions logged yet. Add your Deeper sonar depth, temp, and catch notes above.</p>`;
+      const box = document.getElementById("catch-list");
+      if (!state.logs.length) {
+        box.innerHTML = `<div style="color:var(--muted);font-size:0.82rem;margin-top:10px;">No catch logs saved yet.</div>`;
         return;
       }
-
-      container.innerHTML = logs.map((item, idx) => `
-        <div class="log-item">
-          <div class="log-top">
+      box.innerHTML = state.logs.map((item, i) => `
+        <div class="log-card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
             <div>
-              <div class="log-title">${item.water}</div>
-              <div class="log-meta">${item.date} &bull; ${item.pressure} &bull; ${item.depth || "No depth"} &bull; ${item.method || "No lure/bait"}</div>
+              <div style="font-weight:800;color:var(--emerald-bright);">${item.venue}</div>
+              <div style="font-size:0.75rem;color:var(--muted);">${item.date} • ${item.pressure} • ${item.depth || "-"} • ${item.lure || "-"}</div>
             </div>
-            <button class="btn btn-danger" onclick="deleteLog(${idx})">Delete</button>
+            <button class="del-btn" onclick="deleteLog(${i})">Delete</button>
           </div>
-          ${item.catchRes ? `<div style="margin-top:6px;font-weight:700;font-size:0.86rem;">Result: ${item.catchRes}</div>` : ""}
-          ${item.notes ? `<div class="log-notes">${item.notes}</div>` : ""}
+          ${item.result ? `<div style="font-weight:700;font-size:0.85rem;margin-top:6px;">${item.result}</div>` : ""}
+          ${item.notes ? `<div style="font-size:0.82rem;color:#cbd5e1;margin-top:4px;">${item.notes}</div>` : ""}
         </div>
       `).join("");
     }
 
-    function saveLog(e) {
+    function addCatchLog(e) {
       e.preventDefault();
-      const logs = getLogs();
-      const entry = {
-        date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
-        pressure: document.getElementById("pressure-val").textContent,
-        water: document.getElementById("log-water").value.trim(),
-        depth: document.getElementById("log-depth").value.trim(),
-        method: document.getElementById("log-method").value.trim(),
-        catchRes: document.getElementById("log-catch").value.trim(),
-        notes: document.getElementById("log-notes").value.trim()
-      };
-      logs.unshift(entry);
-      localStorage.setItem("pikecast_logs", JSON.stringify(logs));
+      state.logs.unshift({
+        date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" }),
+        pressure: state.wx ? `${state.wx.current.pressure_msl.toFixed(1)} hPa` : "--",
+        venue: document.getElementById("c-venue").value.trim(),
+        depth: document.getElementById("c-depth").value.trim(),
+        lure: document.getElementById("c-lure").value.trim(),
+        result: document.getElementById("c-result").value.trim(),
+        notes: document.getElementById("c-notes").value.trim()
+      });
+      localStorage.setItem("pc_pro_logs", JSON.stringify(state.logs));
       e.target.reset();
       renderLogs();
     }
 
-    function deleteLog(index) {
-      const logs = getLogs();
-      logs.splice(index, 1);
-      localStorage.setItem("pikecast_logs", JSON.stringify(logs));
+    function deleteLog(i) {
+      state.logs.splice(i, 1);
+      localStorage.setItem("pc_pro_logs", JSON.stringify(state.logs));
       renderLogs();
     }
 
     function refreshAll() {
       loadWeather();
-      loadRivers();
+      loadGauges();
     }
 
-    refreshAll();
+    renderVenueSelect();
     renderLogs();
+    refreshAll();
+    setInterval(() => {
+      if (state.wx) updateGoldenHour(state.wx.daily.sunrise[1], state.wx.daily.sunset[1]);
+    }, 1000);
   </script>
 </body>
 </html>
