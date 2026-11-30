@@ -124,25 +124,25 @@
     }
     .help-btn {
       height: 36px;
-      padding: 0 10px;
+      padding: 0 11px;
       border-radius: 10px;
       background: var(--surface-2);
-      border: 1px solid rgba(52, 211, 153, 0.4);
+      border: 1px solid rgba(52, 211, 153, 0.45);
       color: var(--emerald-bright);
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
       white-space: nowrap;
       flex-shrink: 0;
     }
     .guide-modal {
       position: fixed;
       inset: 0;
-      background: rgba(3, 6, 12, 0.86);
-      backdrop-filter: blur(6px);
+      background: rgba(3, 6, 12, 0.88);
+      backdrop-filter: blur(8px);
       z-index: 80;
       display: none;
       padding: 14px;
@@ -151,27 +151,80 @@
     .guide-modal.open { display: block; }
     .guide-card {
       max-width: 540px;
-      margin: 12px auto 40px;
+      margin: 10px auto 44px;
       background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
+      border: 1px solid #2b4470;
+      border-radius: 20px;
       padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
     }
-    .guide-row {
+    .guide-header {
       display: flex;
+      justify-content: space-between;
+      align-items: center;
       gap: 10px;
-      align-items: flex-start;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .guide-item {
       background: var(--surface-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-top: 8px;
-      font-size: 0.84rem;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
     }
-    .guide-ico {
-      font-size: 1.2rem;
-      line-height: 1.2;
+    .guide-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .guide-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .guide-tile {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
       flex-shrink: 0;
+    }
+    .guide-heading {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+    .guide-body {
+      font-size: 0.82rem;
+      color: #cbd5e1;
+      padding-left: 41px;
+    }
+    .guide-pill-btn {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--emerald-bright);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.73rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .guide-note-box {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: #e0f2fe;
     }
     .row-flex {
       display: flex;
@@ -826,44 +879,97 @@
 <body>
   <div class="toast-banner" id="toast-banner"></div>
 
-  <!-- SIMPLE APP GUIDE MODAL -->
+  <!-- CRISP APP GUIDE MODAL -->
   <div class="guide-modal" id="guide-modal" onclick="if(event.target===this)toggleGuide(false)">
     <div class="guide-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+      <div class="guide-header">
         <div>
-          <div class="section-title" style="margin:0;font-size:1.05rem;">📖 How PikeCast UK Pro Works</div>
-          <div style="font-size:0.78rem;color:var(--muted);">Plain-English guide to every button, icon &amp; tab</div>
+          <div class="section-title" style="margin:0;font-size:1.08rem;">📖 PikeCast UK Pro Quick Guide</div>
+          <div style="font-size:0.78rem;color:var(--muted);">Simple breakdown of every tool, icon &amp; tab</div>
         </div>
         <button class="btn-dark" onclick="toggleGuide(false)">✕ Close</button>
       </div>
 
-      <div class="guide-row">
-        <span class="guide-ico">☀️ 📖 ↻</span>
-        <div><strong>Top Header Bar:</strong> Tap <strong>☀️</strong> for high-contrast bankside glare mode (bigger, sharper text in sunlight or dusk), <strong>📖 Guide</strong> for these instructions, and <strong>↻</strong> to refresh live weather &amp; river levels.</div>
+      <div class="guide-item">
+        <div class="guide-item-top">
+          <div class="guide-title-wrap">
+            <span class="guide-tile">☀️</span>
+            <span class="guide-heading">Glare Mode &amp; Refresh (↻)</span>
+          </div>
+          <button class="guide-pill-btn" onclick="toggleGlareMode()">Toggle Glare</button>
+        </div>
+        <div class="guide-body">Tap <strong>☀️</strong> for high-contrast, larger text in bright sun or low light. Tap <strong>↻</strong> on the right to pull fresh weather and river telemetry.</div>
       </div>
-      <div class="guide-row">
-        <span class="guide-ico">📍 ★ 🗑 🧹</span>
-        <div><strong>Venue Bar &amp; Discovery:</strong> Pick any river, canal, or lake from the dropdown, search a UK town/water, tap <strong>⌖ GPS</strong> for your current mark, or tap <strong>🗺 Local Waters</strong> to scan nearby fisheries. Use <strong>★</strong> to star a venue, <strong>📜 Habitat &amp; Rights</strong> to save club/ticket &amp; swim notes, and <strong>🧹 Dedupe</strong> to clear duplicate entries.</div>
+
+      <div class="guide-item">
+        <div class="guide-item-top">
+          <div class="guide-title-wrap">
+            <span class="guide-tile">📍</span>
+            <span class="guide-heading">Venues, GPS, Local Waters &amp; Dedupe</span>
+          </div>
+          <button class="guide-pill-btn" onclick="jumpToSection('score', 'sec-venue')">Venue Bar</button>
+        </div>
+        <div class="guide-body">Pick a water from the dropdown, search a UK town/river, tap <strong>⌖ GPS</strong> for your bankside spot, or tap <strong>🗺 Local Waters</strong> to find nearby fisheries. Use <strong>★</strong> to star, <strong>🗑</strong> to remove custom spots, <strong>📜 Habitat &amp; Rights</strong> for ticket/bank notes, and <strong>🧹 Dedupe</strong> to clear duplicate entries.</div>
       </div>
-      <div class="guide-row">
-        <span class="guide-ico">📊</span>
-        <div><strong>Score Tab:</strong> Shows dawn/dusk countdowns, moon phase &amp; solunar windows, your <strong>/ 100 PikeCast Pro Score</strong>, factor breakdown bars, 48-hour pressure chart (tap any point to read exact hPa), and next-24-hour bite slots.</div>
+
+      <div class="guide-item">
+        <div class="guide-item-top">
+          <div class="guide-title-wrap">
+            <span class="guide-tile">📊</span>
+            <span class="guide-heading">Score Tab — Conditions &amp; Barometer</span>
+          </div>
+          <button class="guide-pill-btn" onclick="jumpToSection('score', 'tab-score')">Open Score</button>
+        </div>
+        <div class="guide-body">Shows dawn/dusk countdowns, moon phase &amp; solunar windows, your <strong>/ 100 PikeCast Pro Score</strong>, weighted factor bars, a tap-to-inspect 48-hour pressure chart, and the next 24 hours of bite scores.</div>
       </div>
-      <div class="guide-row">
-        <span class="guide-ico">🌊</span>
-        <div><strong>Water Tab:</strong> Shows resident &amp; forage fish chips (plus <strong>🔍 Scan EA/NBN Survey</strong>), live Environment Agency river levels &amp; upstream pulse alerts, dry-bed structure pins, and <strong>Fish Deeper</strong> CSV import.</div>
+
+      <div class="guide-item">
+        <div class="guide-item-top">
+          <div class="guide-title-wrap">
+            <span class="guide-tile">🌊</span>
+            <span class="guide-heading">Water Tab — Species, EA Gauges &amp; Deeper</span>
+          </div>
+          <button class="guide-pill-btn" onclick="jumpToSection('water', 'sec-deeper')">Deeper &amp; Water</button>
+        </div>
+        <div class="guide-body">Manage resident &amp; forage fish chips (or run <strong>🔍 Scan EA/NBN Survey</strong>), view live Environment Agency river levels &amp; upstream pulse alerts, pin dry-bed structure marks, and import <strong>Fish Deeper</strong> CSV scans.</div>
       </div>
-      <div class="guide-row">
-        <span class="guide-ico">🧭</span>
-        <div><strong>Tactics Tab:</strong> Auto-matches lures &amp; deadbaits to forage fish, clarity &amp; light; includes 1-tap <strong>Saved Rig Presets</strong>, rig sink-rate &amp; drift sweep calculator, windward/leeward compass, pike length-to-weight estimator, recast timer, and your 8-item kit list.</div>
+
+      <div class="guide-item">
+        <div class="guide-item-top">
+          <div class="guide-title-wrap">
+            <span class="guide-tile">🧭</span>
+            <span class="guide-heading">Tactics Tab — Match-the-Hatch &amp; Rigs</span>
+          </div>
+          <button class="guide-pill-btn" onclick="jumpToSection('compass', 'sec-presets')">Presets &amp; Tactics</button>
+        </div>
+        <div class="guide-body">Matches lures &amp; deadbaits to forage species, clarity &amp; light; gives 1-tap <strong>Saved Rig Presets</strong>, sink-rate &amp; drift sweep math, windward/leeward bank compass, length-to-weight estimator, recast timer, and your 8-item kit list.</div>
       </div>
-      <div class="guide-row">
-        <span class="guide-ico">⚡</span>
-        <div><strong>Compare Tab:</strong> Ranks your saved waters side by side (with a 1-tap jump back to your active venue), scans the next 72 hours for Prime Windows using your sliders, and exports/restores full JSON backups.</div>
+
+      <div class="guide-item">
+        <div class="guide-item-top">
+          <div class="guide-title-wrap">
+            <span class="guide-tile">⚡</span>
+            <span class="guide-heading">Compare Tab — Rankings, Alerts &amp; Backup</span>
+          </div>
+          <button class="guide-pill-btn" onclick="jumpToSection('compare', 'tab-compare')">Open Compare</button>
+        </div>
+        <div class="guide-body">Ranks saved waters live, scans the next 72 hours for Prime Windows with your score/drop/wind sliders, and exports or restores a full JSON backup.</div>
       </div>
-      <div class="guide-row">
-        <span class="guide-ico">🎣</span>
-        <div><strong>Log Tab:</strong> Runs a live <strong>Bankside Session Stopwatch &amp; Swim/Run Counter</strong>, lets you tap favourite lures/baits from your <strong>Tackle Box Quick-Pick</strong>, logs landed pike, follows/short takes, and blank sessions for honest CPUE stats, and scrubs/masks photos locally before saving.</div>
+
+      <div class="guide-item">
+        <div class="guide-item-top">
+          <div class="guide-title-wrap">
+            <span class="guide-tile">🎣</span>
+            <span class="guide-heading">Log Tab — Session Clock, CPUE &amp; Vault</span>
+          </div>
+          <button class="guide-pill-btn" onclick="jumpToSection('log', 'sec-session')">Session &amp; Log</button>
+        </div>
+        <div class="guide-body">Tracks session time &amp; swims/runs, fills lures/baits from your <strong>Tackle Box Quick-Pick</strong>, logs catches, follows/short takes, and blank sessions for honest CPUE stats, and scrubs EXIF/background detail from photos locally.</div>
+      </div>
+
+      <div class="guide-note-box">
+        <div><strong>🎯 How the Score Works:</strong> Combines barometer trend (22%), cloud/light (20%), wind/air mass (14%), water temp (18%), and river level/flow (26%)—using Deeper-measured water temp whenever a scan is loaded.</div>
+        <div style="margin-top:6px;"><strong>🔒 Offline &amp; Privacy:</strong> Your venues, notes, catches, blanks, and scrubbed photos stay in your browser's local storage unless you export a JSON backup. Once installed as a PWA, it launches full-screen from your home screen.</div>
       </div>
     </div>
   </div>
@@ -888,7 +994,7 @@
     </div>
 
     <!-- VENUE BAR -->
-    <div class="panel">
+    <div class="panel" id="sec-venue">
       <div class="row-flex">
         <select id="venue-select" onchange="onVenueChange()"></select>
         <button class="icon-btn" onclick="toggleFav()" id="fav-btn" title="Save venue">★</button>
@@ -1146,7 +1252,7 @@
         <div id="drybed-list"></div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="sec-deeper">
         <div class="section-title">📡 Fish Deeper PRO+ 2 / CHIRP CSV Importer</div>
         <div class="section-sub">Supports Deeper <code>Bathymetry.csv</code> &amp; <code>Sonar.csv</code> • Auto-maps headers (including <code>longtitude</code>) &amp; saves scan history</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1201,7 +1307,7 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel" id="sec-presets">
         <div class="section-title">🎣 Saved Rig &amp; Session Presets</div>
         <div class="section-sub">One-tap bankside presets to configure rig weight, braid diameter &amp; recast timer</div>
         <div class="preset-grid">
@@ -1372,7 +1478,7 @@
 
     <!-- TAB 5: LOG -->
     <div class="tab-page" id="tab-log">
-      <div class="panel">
+      <div class="panel" id="sec-session">
         <div class="section-title">⏱ Bankside Session Stopwatch &amp; Effort Counter</div>
         <div class="section-sub">Tracks live time on water &amp; swim/run activity for honest CPUE stats</div>
         <div class="timer-display" style="margin-top:6px;">
@@ -1576,7 +1682,7 @@
       { name: "River Thames (Oxford / Abingdon)", lat: 51.671, lon: -1.282, type: "River", rights: "Free / Public", habitat: "Lock / Weir Seams", species: ["Pike", "Perch", "Chub", "Roach", "Bream / Skimmers", "Bleak / Dace"], notes: "" },
       { name: "River Thames (Reading / Henley)", lat: 51.461, lon: -0.968, type: "River", rights: "Free / Public", habitat: "Lock / Weir Seams", species: ["Pike", "Perch", "Chub", "Roach", "Bream / Skimmers", "Barbel"], notes: "" },
       { name: "River Great Ouse (Bedford / St Neots)", lat: 52.228, lon: -0.268, type: "River", rights: "Club Beat", habitat: "Lily / Reed Margins", species: ["Pike", "Perch", "Zander", "Chub", "Roach", "Bream / Skimmers", "Tench"], notes: "" },
-      { name: "River Nene (Peterborough / Oundle)", lat: 52.481, lon: -0.468, type: "River", rights: "Club Beat", habitat: "Lily / Reed Margins", species: ["Pike", "Perch", "Zander", "Roach", "Bream / Skimmers", "Tench"], notes: "" },
+      { name: "River Nene (Peterborough / Oundle)", lat: 52.481, lon: -0.468, type: "River", rights: "Club Beat", habitat: "Lily / Reed Margins", species: ["Pike", "Perch", "Zander", "Chub", "Roach", "Bream / Skimmers", "Tench"], notes: "" },
       { name: "River Witham (Lincoln / Bardney)", lat: 53.214, lon: -0.332, type: "River", rights: "Day Ticket / QR", habitat: "Deep Main Channel", species: ["Pike", "Perch", "Roach", "Bream / Skimmers", "Tench"], notes: "" },
       { name: "River Welland (Spalding)", lat: 52.785, lon: -0.152, type: "River", rights: "Club Beat", habitat: "Deep Main Channel", species: ["Pike", "Perch", "Roach", "Bream / Skimmers", "Tench"], notes: "" },
       { name: "River Yorkshire Ouse (York)", lat: 53.958, lon: -1.082, type: "River", rights: "Day Ticket / QR", habitat: "Deep Main Channel", species: ["Pike", "Perch", "Zander", "Chub", "Roach", "Bream / Skimmers"], notes: "" },
@@ -1680,6 +1786,19 @@
 
     function toggleGuide(open) {
       document.getElementById("guide-modal").classList.toggle("open", open);
+    }
+
+    function jumpToSection(tabName, elementId) {
+      toggleGuide(false);
+      switchTab(tabName);
+      setTimeout(() => {
+        const el = elementId ? document.getElementById(elementId) : null;
+        if (el && el.id !== "tab-" + tabName) {
+          el.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }, 60);
     }
 
     function showToast(msg) {
