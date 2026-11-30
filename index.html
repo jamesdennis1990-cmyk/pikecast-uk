@@ -18,6 +18,16 @@
       --red: #ef4444;
       --blue: #38bdf8;
     }
+    body.glare-mode {
+      --bg: #000000;
+      --surface: #080d16;
+      --surface-2: #10192b;
+      --border: #4a6fa5;
+      --text: #ffffff;
+      --muted: #cbd5e1;
+      --emerald-bright: #4ade80;
+      font-size: 17px;
+    }
     * { box-sizing: border-box; }
     body {
       margin: 0;
@@ -44,12 +54,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
+      min-width: 0;
     }
     .logo-box {
       width: 48px;
@@ -69,7 +80,7 @@
       display: block;
     }
     .brand-title {
-      font-size: 1.15rem;
+      font-size: 1.12rem;
       font-weight: 800;
       letter-spacing: 0.2px;
     }
@@ -94,16 +105,72 @@
       background: var(--emerald-bright);
     }
     .icon-btn {
-      width: 38px;
-      height: 38px;
+      width: 36px;
+      height: 36px;
       border-radius: 10px;
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       cursor: pointer;
       display: grid;
       place-items: center;
+      flex-shrink: 0;
+    }
+    .icon-btn.active {
+      border-color: var(--amber);
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.16);
+    }
+    .help-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      color: var(--emerald-bright);
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .guide-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.86);
+      backdrop-filter: blur(6px);
+      z-index: 80;
+      display: none;
+      padding: 14px;
+      overflow-y: auto;
+    }
+    .guide-modal.open { display: block; }
+    .guide-card {
+      max-width: 540px;
+      margin: 12px auto 40px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .guide-row {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+    }
+    .guide-ico {
+      font-size: 1.2rem;
+      line-height: 1.2;
       flex-shrink: 0;
     }
     .row-flex {
@@ -248,7 +315,7 @@
       border-radius: 14px;
       font-weight: 700;
       font-size: 0.9rem;
-      z-index: 60;
+      z-index: 90;
       display: none;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
     }
@@ -411,6 +478,23 @@
       border-color: var(--amber);
       color: #fbbf24;
     }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .preset-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .preset-btn strong { display: block; font-size: 0.82rem; color: var(--emerald-bright); }
+    .preset-btn span { font-size: 0.73rem; color: var(--muted); }
     .factor { margin-bottom: 12px; }
     .factor:last-child { margin-bottom: 0; }
     .factor-top {
@@ -742,6 +826,48 @@
 <body>
   <div class="toast-banner" id="toast-banner"></div>
 
+  <!-- SIMPLE APP GUIDE MODAL -->
+  <div class="guide-modal" id="guide-modal" onclick="if(event.target===this)toggleGuide(false)">
+    <div class="guide-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div>
+          <div class="section-title" style="margin:0;font-size:1.05rem;">📖 How PikeCast UK Pro Works</div>
+          <div style="font-size:0.78rem;color:var(--muted);">Plain-English guide to every button, icon &amp; tab</div>
+        </div>
+        <button class="btn-dark" onclick="toggleGuide(false)">✕ Close</button>
+      </div>
+
+      <div class="guide-row">
+        <span class="guide-ico">☀️ 📖 ↻</span>
+        <div><strong>Top Header Bar:</strong> Tap <strong>☀️</strong> for high-contrast bankside glare mode (bigger, sharper text in sunlight or dusk), <strong>📖 Guide</strong> for these instructions, and <strong>↻</strong> to refresh live weather &amp; river levels.</div>
+      </div>
+      <div class="guide-row">
+        <span class="guide-ico">📍 ★ 🗑 🧹</span>
+        <div><strong>Venue Bar &amp; Discovery:</strong> Pick any river, canal, or lake from the dropdown, search a UK town/water, tap <strong>⌖ GPS</strong> for your current mark, or tap <strong>🗺 Local Waters</strong> to scan nearby fisheries. Use <strong>★</strong> to star a venue, <strong>📜 Habitat &amp; Rights</strong> to save club/ticket &amp; swim notes, and <strong>🧹 Dedupe</strong> to clear duplicate entries.</div>
+      </div>
+      <div class="guide-row">
+        <span class="guide-ico">📊</span>
+        <div><strong>Score Tab:</strong> Shows dawn/dusk countdowns, moon phase &amp; solunar windows, your <strong>/ 100 PikeCast Pro Score</strong>, factor breakdown bars, 48-hour pressure chart (tap any point to read exact hPa), and next-24-hour bite slots.</div>
+      </div>
+      <div class="guide-row">
+        <span class="guide-ico">🌊</span>
+        <div><strong>Water Tab:</strong> Shows resident &amp; forage fish chips (plus <strong>🔍 Scan EA/NBN Survey</strong>), live Environment Agency river levels &amp; upstream pulse alerts, dry-bed structure pins, and <strong>Fish Deeper</strong> CSV import.</div>
+      </div>
+      <div class="guide-row">
+        <span class="guide-ico">🧭</span>
+        <div><strong>Tactics Tab:</strong> Auto-matches lures &amp; deadbaits to forage fish, clarity &amp; light; includes 1-tap <strong>Saved Rig Presets</strong>, rig sink-rate &amp; drift sweep calculator, windward/leeward compass, pike length-to-weight estimator, recast timer, and your 8-item kit list.</div>
+      </div>
+      <div class="guide-row">
+        <span class="guide-ico">⚡</span>
+        <div><strong>Compare Tab:</strong> Ranks your saved waters side by side (with a 1-tap jump back to your active venue), scans the next 72 hours for Prime Windows using your sliders, and exports/restores full JSON backups.</div>
+      </div>
+      <div class="guide-row">
+        <span class="guide-ico">🎣</span>
+        <div><strong>Log Tab:</strong> Runs a live <strong>Bankside Session Stopwatch &amp; Swim/Run Counter</strong>, lets you tap favourite lures/baits from your <strong>Tackle Box Quick-Pick</strong>, logs landed pike, follows/short takes, and blank sessions for honest CPUE stats, and scrubs/masks photos locally before saving.</div>
+      </div>
+    </div>
+  </div>
+
   <div class="app">
     <!-- GLOBAL HEADER -->
     <div class="panel topbar">
@@ -754,7 +880,11 @@
           <div class="live-pill"><span class="dot"></span><span id="status-pill-text">Live Data</span></div>
         </div>
       </div>
-      <button class="icon-btn" onclick="refreshAll()" title="Refresh telemetry">↻</button>
+      <div style="display:flex;gap:5px;align-items:center;">
+        <button class="icon-btn" id="glare-btn" onclick="toggleGlareMode()" title="High-contrast bankside glare mode">☀️</button>
+        <button class="help-btn" onclick="toggleGuide(true)" title="Open instructions">📖 Guide</button>
+        <button class="icon-btn" onclick="refreshAll()" title="Refresh telemetry">↻</button>
+      </div>
     </div>
 
     <!-- VENUE BAR -->
@@ -954,9 +1084,12 @@
       </div>
 
       <div class="panel">
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <div class="section-title" style="margin:0;">Local UK EA River Level</div>
-          <span class="type-chip" id="ea-status-chip" style="background:rgba(239,68,68,0.16);color:#fca5a5;border-color:rgba(248,113,113,0.4);">Monitoring</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <button class="btn-dark" style="padding:4px 9px;font-size:0.74rem;" onclick="loadGauges()">↻ Active Venue</button>
+            <span class="type-chip" id="ea-status-chip" style="background:rgba(239,68,68,0.16);color:#fca5a5;border-color:rgba(248,113,113,0.4);">Monitoring</span>
+          </div>
         </div>
         <div class="section-sub" style="margin-top:4px;">Environment Agency Flood Monitoring stations within 35km (or search by river name)</div>
         <div class="row-flex" style="margin-bottom:8px;">
@@ -1069,6 +1202,29 @@
       </div>
 
       <div class="panel">
+        <div class="section-title">🎣 Saved Rig &amp; Session Presets</div>
+        <div class="section-sub">One-tap bankside presets to configure rig weight, braid diameter &amp; recast timer</div>
+        <div class="preset-grid">
+          <button class="preset-btn" onclick="applyRigPreset('Lure Spinning', 22, 0.20, 30)">
+            <strong>Lure Spinning</strong>
+            <span>22g lure • 0.20mm braid • 30m move</span>
+          </button>
+          <button class="preset-btn" onclick="applyRigPreset('Heavy Baitcaster', 42, 0.28, 30)">
+            <strong>Heavy Baitcaster</strong>
+            <span>42g lure • 0.28mm braid • 30m move</span>
+          </button>
+          <button class="preset-btn" onclick="applyRigPreset('Deadbait Ledger', 56, 0.30, 45)">
+            <strong>Deadbait Ledger</strong>
+            <span>56g lead • 0.30mm braid • 45m recast</span>
+          </button>
+          <button class="preset-btn" onclick="applyRigPreset('Boat Drift', 28, 0.24, 60)">
+            <strong>Boat Drift</strong>
+            <span>28g rig • 0.24mm braid • 60m check</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel">
         <div class="section-title">⚙️ Real-Physics Rig &amp; Sink-Rate Calculator</div>
         <div class="section-sub">Models sink velocity, current sweep &amp; bottom-hold balance from your rig and water flow</div>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
@@ -1159,8 +1315,11 @@
     <!-- TAB 4: COMPARE -->
     <div class="tab-page" id="tab-compare">
       <div class="panel">
-        <div class="section-title">Multi-Venue Comparison Dashboard</div>
-        <div class="section-sub">Rank your saved UK waters side by side using live weather &amp; EA river status</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="section-title" style="margin:0;">Multi-Venue Comparison Dashboard</div>
+          <button class="btn-dark" style="padding:5px 10px;font-size:0.76rem;" onclick="switchTab('score')">📊 Active Venue Score</button>
+        </div>
+        <div class="section-sub" style="margin-top:4px;">Rank your saved UK waters side by side using live weather &amp; EA river status</div>
         <button class="btn-green" onclick="renderCompare()">⚡ Compare Saved Venues</button>
         <div style="display:flex;justify-content:space-between;margin-top:14px;padding-bottom:6px;border-bottom:1px solid var(--border);">
           <span class="micro-label">VENUE &amp; HABITAT</span>
@@ -1214,6 +1373,33 @@
     <!-- TAB 5: LOG -->
     <div class="tab-page" id="tab-log">
       <div class="panel">
+        <div class="section-title">⏱ Bankside Session Stopwatch &amp; Effort Counter</div>
+        <div class="section-sub">Tracks live time on water &amp; swim/run activity for honest CPUE stats</div>
+        <div class="timer-display" style="margin-top:6px;">
+          <div class="micro-label" id="session-status-lbl">SESSION READY</div>
+          <div class="timer-clock" id="session-clock">00:00:00</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+          <button class="btn-green" id="session-toggle-btn" onclick="toggleSessionWatch()">Start Session</button>
+          <button class="btn-dark" onclick="resetSessionWatch()">Reset Session</button>
+        </div>
+        <div class="triple-grid" style="margin-top:0;">
+          <div class="stat-cell" style="cursor:pointer;" onclick="bumpEffort('swims')">
+            <div class="micro-label">SWIMS (+1)</div>
+            <div class="stat-cell-val" id="eff-swims">1</div>
+          </div>
+          <div class="stat-cell" style="cursor:pointer;" onclick="bumpEffort('runs')">
+            <div class="micro-label">RUNS/TAKES (+1)</div>
+            <div class="stat-cell-val" id="eff-runs">0</div>
+          </div>
+          <div class="stat-cell" style="cursor:pointer;" onclick="bumpEffort('swaps')">
+            <div class="micro-label">LURE SWAPS (+1)</div>
+            <div class="stat-cell-val" id="eff-swaps">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
         <div class="section-title">Season PB, CPUE &amp; Negative-Data Analyst</div>
         <div class="section-sub">Tracks catches plus blank sessions so you can spot patterns &amp; tough conditions honestly</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
@@ -1259,6 +1445,8 @@
           <button class="btn-dark" onclick="quickMissedAction('Follow / Swirl')">👀 Follow</button>
           <button class="btn-dark" onclick="quickMissedAction('Short Take / Pluck')">⚡ Short Take</button>
         </div>
+        <div class="micro-label" style="margin-top:4px;">🧰 LURE &amp; BAIT BOX QUICK-PICK</div>
+        <div class="chip-cloud" id="tackle-box-chips" style="margin-bottom:10px;"></div>
         <form onsubmit="addCatchLog(event)" style="display:flex;flex-direction:column;gap:8px;">
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
             <div>
@@ -1362,6 +1550,15 @@
       { name: "Rudd", predator: false }
     ];
 
+    const DEFAULT_TACKLE_BOX = [
+      { name: "Abu Garcia Toby Spoon", method: "Lure" },
+      { name: "16cm Paddle-Tail Shad", method: "Lure" },
+      { name: "Jerkbait / Crank Plug", method: "Lure" },
+      { name: "Halved Mackerel", method: "Deadbait" },
+      { name: "Popped-Up Sardine", method: "Deadbait" },
+      { name: "Whole Lamprey", method: "Deadbait" }
+    ];
+
     const DEFAULT_VENUES = [
       { name: "River Trent (Burton upon Trent)", lat: 52.799, lon: -1.635, type: "River", rights: "Club Beat", habitat: "Slack Eddies & Bends", species: ["Pike", "Perch", "Zander", "Chub", "Roach", "Bream / Skimmers", "Barbel"], notes: "" },
       { name: "River Trent (Drakelow / Walton)", lat: 52.779, lon: -1.653, type: "River", rights: "Club Beat", habitat: "Deep Main Channel", species: ["Pike", "Perch", "Zander", "Chub", "Roach", "Bream / Skimmers", "Barbel"], notes: "" },
@@ -1453,6 +1650,7 @@
       kitChecked: JSON.parse(localStorage.getItem("pc_pro_kit") || "[true,true,true,false,false,false,false,false]"),
       deeperScan: JSON.parse(localStorage.getItem("pc_pro_deeper") || "null"),
       deeperHistory: JSON.parse(localStorage.getItem("pc_pro_deeper_hist") || "[]"),
+      glareMode: localStorage.getItem("pc_pro_glare") === "1",
       discoveredWaters: [],
       scrubbedPhotoData: "",
       chartSeries: null,
@@ -1460,6 +1658,9 @@
       timerMins: 45,
       timerSecLeft: 45 * 60,
       timerRunning: false,
+      sessionSecs: 0,
+      sessionRunning: false,
+      effort: { swims: 1, runs: 0, swaps: 0 },
       lastScore: 48,
       lastWaterTemp: 5.4,
       lastBaroTrend: "Steady",
@@ -1468,6 +1669,18 @@
       lastWindMph: 8,
       lastPrecipMm: 0
     };
+
+    function toggleGlareMode() {
+      state.glareMode = !state.glareMode;
+      localStorage.setItem("pc_pro_glare", state.glareMode ? "1" : "0");
+      document.body.classList.toggle("glare-mode", state.glareMode);
+      document.getElementById("glare-btn").classList.toggle("active", state.glareMode);
+      showToast(state.glareMode ? "☀️ Bankside high-contrast glare mode ON" : "🌙 Standard dark mode ON");
+    }
+
+    function toggleGuide(open) {
+      document.getElementById("guide-modal").classList.toggle("open", open);
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast-banner");
@@ -1521,7 +1734,7 @@
     function updateSeasonAndWelfareBanner() {
       const banner = document.getElementById("season-welfare-banner");
       const now = new Date();
-      const month = now.getMonth() + 1; // 1-12
+      const month = now.getMonth() + 1;
       const day = now.getDate();
       const isRiverClosedSeason = state.waterType === "River" && (
         (month === 3 && day >= 15) || month === 4 || month === 5 || (month === 6 && day <= 15)
@@ -2253,6 +2466,14 @@
       `).join("");
     }
 
+    function applyRigPreset(label, wtG, braidMm, timerMins) {
+      document.getElementById("rig-wt").value = wtG;
+      document.getElementById("rig-braid").value = braidMm;
+      calcRigPhysics();
+      selectTimerPreset(timerMins);
+      showToast(`🎣 Loaded ${label} preset (${wtG}g • ${timerMins}m timer)`);
+    }
+
     function calcRigPhysics() {
       const wtG = Math.max(1, Number(document.getElementById("rig-wt").value) || 18);
       const braidMm = Math.max(0.06, Number(document.getElementById("rig-braid").value) || 0.22);
@@ -2610,6 +2831,66 @@
       selectTimerPreset(state.timerMins);
     }
 
+    function renderSessionClock() {
+      const h = String(Math.floor(state.sessionSecs / 3600)).padStart(2, "0");
+      const m = String(Math.floor((state.sessionSecs % 3600) / 60)).padStart(2, "0");
+      const s = String(state.sessionSecs % 60).padStart(2, "0");
+      document.getElementById("session-clock").textContent = `${h}:${m}:${s}`;
+    }
+
+    function toggleSessionWatch() {
+      if (state.sessionRunning) {
+        state.sessionRunning = false;
+        clearInterval(window._sessionInterval);
+        document.getElementById("session-toggle-btn").textContent = "Resume Session";
+        document.getElementById("session-status-lbl").textContent = "SESSION PAUSED";
+      } else {
+        state.sessionRunning = true;
+        document.getElementById("session-toggle-btn").textContent = "Pause Session";
+        document.getElementById("session-status-lbl").textContent = "ACTIVE SESSION ON WATER";
+        window._sessionInterval = setInterval(() => {
+          state.sessionSecs++;
+          renderSessionClock();
+        }, 1000);
+      }
+    }
+
+    function resetSessionWatch() {
+      state.sessionRunning = false;
+      clearInterval(window._sessionInterval);
+      state.sessionSecs = 0;
+      state.effort = { swims: 1, runs: 0, swaps: 0 };
+      document.getElementById("eff-swims").textContent = "1";
+      document.getElementById("eff-runs").textContent = "0";
+      document.getElementById("eff-swaps").textContent = "0";
+      document.getElementById("session-toggle-btn").textContent = "Start Session";
+      document.getElementById("session-status-lbl").textContent = "SESSION READY";
+      renderSessionClock();
+    }
+
+    function bumpEffort(key) {
+      state.effort[key] = (state.effort[key] || 0) + 1;
+      document.getElementById("eff-" + key).textContent = String(state.effort[key]);
+    }
+
+    function sessionSummaryTag() {
+      const mins = Math.round(state.sessionSecs / 60);
+      return mins > 0 ? `${mins}m • ${state.effort.swims} swim(s)` : `${state.effort.swims} swim(s)`;
+    }
+
+    function renderTackleBox() {
+      const box = document.getElementById("tackle-box-chips");
+      box.innerHTML = DEFAULT_TACKLE_BOX.map(item => `
+        <button type="button" class="sp-chip active" onclick="pickTackleItem('${item.name}','${item.method}')">${item.name}</button>
+      `).join("");
+    }
+
+    function pickTackleItem(name, method) {
+      document.getElementById("c-lure").value = name;
+      document.getElementById("c-method").value = method;
+      showToast(`🧰 Selected ${name} (${method})`);
+    }
+
     function renderKit() {
       const box = document.getElementById("kit-list");
       const checkedCount = state.kitChecked.filter(Boolean).length;
@@ -2726,6 +3007,7 @@
 
     function quickMissedAction(actionType) {
       const cur = state.venues[state.selectedIdx];
+      bumpEffort("runs");
       state.logs.unshift({
         date: new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short" }),
         venue: cur.name,
@@ -2737,6 +3019,7 @@
         lure: document.getElementById("c-lure").value.trim() || "Current Rig",
         clarity: document.getElementById("c-clarity").value,
         wtype: document.getElementById("c-wtype").value,
+        effortTag: sessionSummaryTag(),
         notes: document.getElementById("c-notes").value.trim() || `${actionType} logged on bankside`,
         pressure: state.wx ? `${state.wx.current.pressure_msl.toFixed(1)} hPa` : "--",
         waterTemp: state.lastWaterTemp,
@@ -2760,6 +3043,7 @@
         lure: document.getElementById("c-lure").value.trim() || "Mixed / Session",
         clarity: document.getElementById("c-clarity").value,
         wtype: document.getElementById("c-wtype").value,
+        effortTag: sessionSummaryTag(),
         notes: document.getElementById("c-notes").value.trim() || "Blank session recorded for CPUE & negative-data accuracy",
         pressure: state.wx ? `${state.wx.current.pressure_msl.toFixed(1)} hPa` : "--",
         waterTemp: state.lastWaterTemp,
@@ -2819,6 +3103,7 @@
         lure: document.getElementById("c-lure").value.trim() || "Unspecified",
         clarity: document.getElementById("c-clarity").value,
         wtype: document.getElementById("c-wtype").value,
+        effortTag: sessionSummaryTag(),
         notes: document.getElementById("c-notes").value.trim(),
         pressure: state.wx ? `${state.wx.current.pressure_msl.toFixed(1)} hPa` : "--",
         waterTemp: state.lastWaterTemp,
@@ -2898,6 +3183,7 @@
             ${item.wtype ? `<span class="tag-pill">${item.wtype}</span>` : ""}
             ${item.clarity ? `<span class="tag-pill">${item.clarity}</span>` : ""}
             ${item.riverState ? `<span class="tag-pill">${item.riverState}</span>` : ""}
+            ${item.effortTag ? `<span class="tag-pill">⏱ ${item.effortTag}</span>` : ""}
           </div>
           ${item.notes ? `<div style="font-size:0.82rem;color:#cbd5e1;margin-top:6px;">${item.notes}</div>` : ""}
           ${item.photo ? `<img src="${item.photo}" alt="Scrubbed catch photo" style="width:100%;max-height:150px;object-fit:cover;border-radius:8px;margin-top:8px;" />` : ""}
@@ -2963,14 +3249,21 @@
       loadGauges();
     }
 
+    if (state.glareMode) {
+      document.body.classList.add("glare-mode");
+      document.getElementById("glare-btn").classList.add("active");
+    }
+
     renderVenueSelect();
     renderKit();
+    renderTackleBox();
     renderLogs();
     renderDryBedMarks();
     renderDeeperSummary();
     calcLengthWeight();
     calcRigPhysics();
     renderTimerClock();
+    renderSessionClock();
     updateAlertWindows();
     refreshAll();
     setInterval(() => {
